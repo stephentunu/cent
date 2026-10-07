@@ -40,7 +40,7 @@ function Dashboard() {
   const create = useMutation({
     mutationFn: async () => {
       const p = serviceRequestSchema.safeParse(form);
-      if (!p.success) throw new Error(p.error.issues[0].message);
+      if (!p.success) throw new Error(p.error.issues[0]?.message ?? "Invalid input");
       const { error } = await supabase.from("service_requests").insert({ ...p.data, user_id: user.id, status: "PENDING" });
       if (error) throw error;
     },
@@ -109,7 +109,7 @@ function MpesaCard() {
   const pay = (e: React.FormEvent) => {
     e.preventDefault();
     const p = mpesaSchema.safeParse(f);
-    if (!p.success) return toast.error(p.error.issues[0].message);
+    if (!p.success) return void toast.error(p.error.issues[0]?.message ?? "Invalid input");
     toast.info(`STK Push ready: ${formatKES(p.data.amount)} to ${p.data.phone}. Live payments activate once Daraja credentials are connected.`);
   };
   return (
@@ -130,9 +130,9 @@ function FeedbackCard({ userId }: { userId: string }) {
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const p = feedbackSchema.safeParse(f);
-    if (!p.success) return toast.error(p.error.issues[0].message);
-    const { error } = await supabase.from("feedback").insert({ ...p.data, user_id: userId });
-    if (error) return toast.error(error.message);
+    if (!p.success) return void toast.error(p.error.issues[0]?.message ?? "Invalid input");
+    const { error } = await supabase.from("feedback").insert({ ...p.data, company: p.data.company ?? null, user_id: userId });
+    if (error) return void toast.error(error.message);
     toast.success("Thanks — your feedback will appear once moderated.");
     setF({ author_name: "", company: "", message: "", rating: "5" });
   };

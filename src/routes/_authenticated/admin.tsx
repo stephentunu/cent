@@ -54,13 +54,13 @@ function Admin() {
 
   const setStatus = async (id: string, status: RequestStatus) => {
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Status updated");
     qc.invalidateQueries({ queryKey: ["admin-requests"] });
   };
   const toggle = async (id: string, is_approved: boolean) => {
     const { error } = await supabase.from("feedback").update({ is_approved }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["admin-feedback"] });
   };
 
@@ -76,8 +76,8 @@ function Admin() {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border rounded-lg overflow-hidden">
         <Stat label="Total requests" value={String(requests.data?.length ?? 0)} />
-        <Stat label="Pending" value={String(counts[0].n)} />
-        <Stat label="In progress" value={String(counts[3].n)} />
+        <Stat label="Pending" value={String(counts[0]?.n ?? 0)} />
+        <Stat label="In progress" value={String(counts[3]?.n ?? 0)} />
         <Stat label="Pipeline" value={formatKES(pipeline)} />
       </div>
 
