@@ -41,16 +41,16 @@ function AuthPage() {
     try {
       if (mode === "forgot") {
         const em = z.string().email().safeParse(form.email);
-        if (!em.success) return toast.error("Enter a valid email");
+        if (!em.success) return void toast.error("Enter a valid email");
         const { error } = await supabase.auth.resetPasswordForEmail(em.data, { redirectTo: `${window.location.origin}/reset-password` });
         if (error) throw error;
-        return toast.success("Check your inbox for a reset link");
+        return void toast.success("Check your inbox for a reset link");
       }
       const parsed = authSchema.safeParse(form);
-      if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+      if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Invalid input");
       if (mode === "up") {
         const extra = signupExtra.safeParse(form);
-        if (!extra.success) return toast.error("Enter your full name");
+        if (!extra.success) return void toast.error("Enter your full name");
         const { error } = await supabase.auth.signUp({
           ...parsed.data,
           options: { emailRedirectTo: `${window.location.origin}/dashboard`, data: extra.data },
@@ -71,7 +71,7 @@ function AuthPage() {
 
   const google = async () => {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
-    if (r.error) return toast.error("Google sign-in failed");
+    if (r.error) return void toast.error("Google sign-in failed");
     if (r.redirected) return;
     navigate({ to: "/dashboard" });
   };

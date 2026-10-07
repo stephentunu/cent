@@ -25,9 +25,9 @@ function Reset() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = authSchema.shape.password.safeParse(pw);
-    if (!r.success) return toast.error(r.error.issues[0].message);
+    if (!r.success) return void toast.error(r.error.issues[0]?.message ?? "Invalid input");
     const { error } = await supabase.auth.updateUser({ password: r.data });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Password updated");
     navigate({ to: "/dashboard" });
   };
