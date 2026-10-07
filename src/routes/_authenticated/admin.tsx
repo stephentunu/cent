@@ -1,0 +1,146 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { StatusBadge } from "@/components/status-badge";
+import { STATUSES, categoryLabel, formatKES, type RequestStatus } from "@/lib/brand";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ context }) => {
+    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
+    if (!data) throw redirect({ to: "/dashboard" });
+  },
+  head: () => ({
+    meta: [
+      { title: "Admin — Centerbolt" },
+      { name: "description", content: "Manage service requests and moderate feedback." },
+      { property: "og:title", content: "Admin — Centerbolt" },
+      { property: "og:description", content: "Centerbolt internal admin console." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Admin,
+});
+
+function Admin() {
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState("");
+  const requests = useQuery({
+    queryKey: ["admin-requests"],
+    queryFn: async () => {
+      const [{ data: reqs, error }, { data: profiles }] = await Promise.all([
+        supabase.from("service_requests").select("*").order("created_at", { ascending: false }),
+        supabase.from("profiles").select("id, full_name, company"),
+      ]);
+      if (error) throw error;
+      const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
+      return (reqs ?? []).map((r) => ({ ...r, profile: byId.get(r.user_id) }));
+    },
+  });
+  const feedback = useQuery({
+    queryKey: ["admin-feedback"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("feedback").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const setStatus = async (id: string, status: RequestStatus) => {
+    const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Status updated");
+    qc.invalidateQueries({ queryKey: ["admin-requests"] });
+  };
+  const toggle = async (id: string, is_approved: boolean) => {
+    const { error } = await supabase.from("feedback").update({ is_approved }).eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["admin-feedback"] });
+  };
+
+  const rows = (requests.data ?? []).filter((r) => (r.title + (r.profile?.company ?? "") + (r.profile?.full_name ?? "")).toLowerCase().includes(filter.toLowerCase()));
+  const pipeline = (requests.data ?? []).filter((r) => r.status !== "REJECTED").reduce((s, r) => s + r.budget_kes, 0);
+  const counts = STATUSES.map((s) => ({ ...s, n: (requests.data ?? []).filter((r) => r.status === s.value).length }));
+
+  return (
+    <div className="max-w-[1200px] mx-auto px-6 py-14 space-y-10">
+      <div>
+        <p className="eyebrow">Internal</p>
+        <h1 className="display text-5xl mt-2">Admin console</h1>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border rounded-lg overflow-hidden">
+        <Stat label="Total requests" value={String(requests.data?.length ?? 0)} />
+        <Stat label="Pending" value={String(counts[0].n)} />
+        <Stat label="In progress" value={String(counts[3].n)} />
+        <Stat label="Pipeline" value={formatKES(pipeline)} />
+      </div>
+
+      <Tabs defaultValue="requests">
+        <TabsList>
+          <TabsTrigger value="requests">Service requests</TabsTrigger>
+          <TabsTrigger value="feedback">Feedback moderation</TabsTrigger>
+        </TabsList>
+        <TabsContent value="requests" className="space-y-4 mt-6">
+          <Input placeholder="Filter by title, client or company…" value={filter} onChange={(e) => setFilter(e.target.value)} className="max-w-sm" />
+          <div className="border border-border rounded-lg overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>Request</TableHead><TableHead>Client</TableHead><TableHead>Category</TableHead><TableHead className="text-right">Budget</TableHead><TableHead>Status</TableHead><TableHead>Update</TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium max-w-[220px]"><div>{r.title}</div><div className="text-xs text-muted-foreground line-clamp-1">{r.description}</div></TableCell>
+                    <TableCell>{r.profile?.full_name ?? "—"}<div className="text-xs text-muted-foreground">{r.profile?.company}</div></TableCell>
+                    <TableCell className="text-sm">{categoryLabel(r.category)}</TableCell>
+                    <TableCell className="text-right font-mono text-sm">{formatKES(r.budget_kes)}</TableCell>
+                    <TableCell><StatusBadge status={r.status} /></TableCell>
+                    <TableCell>
+                      <Select value={r.status} onValueChange={(v) => setStatus(r.id, v as RequestStatus)}>
+                        <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>{STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {!rows.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-10">No requests.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+        <TabsContent value="feedback" className="mt-6">
+          <div className="border border-border rounded-lg overflow-x-auto">
+            <Table>
+              <TableHeader><TableRow><TableHead>Author</TableHead><TableHead>Message</TableHead><TableHead>Rating</TableHead><TableHead>Published</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {(feedback.data ?? []).map((f) => (
+                  <TableRow key={f.id}>
+                    <TableCell>{f.author_name}<div className="text-xs text-muted-foreground">{f.company}</div></TableCell>
+                    <TableCell className="max-w-[420px] text-sm">{f.message}</TableCell>
+                    <TableCell className="font-mono">{f.rating}/5</TableCell>
+                    <TableCell><Switch checked={f.is_approved} onCheckedChange={(v) => toggle(f.id, v)} aria-label="Publish feedback" /></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="bg-background p-6">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="display text-3xl mt-2">{value}</p>
+    </div>
+  );
+}

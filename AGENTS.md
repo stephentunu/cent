@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# Project rules
+
+- Roles live in `user_roles` and are checked via `has_role()`; access to data is enforced by RLS, route guards are UX only.
+- Public pages read data through publishable-key server functions in `src/lib/public.functions.ts`; signed-in pages use the browser client under RLS.
+- Shared business constants and Zod schemas (categories, statuses, KES formatting, limits) live in `src/lib/brand.ts` so forms and tests share one source.
