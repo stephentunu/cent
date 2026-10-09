@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { ProjectCTA } from "@/components/public-presentation";
 import { listPosts } from "@/lib/public.functions";
 
-const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts() });
+const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts().catch(() => []) });
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({

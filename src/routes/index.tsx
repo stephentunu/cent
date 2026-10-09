@@ -8,8 +8,8 @@ import { listApprovedFeedback, listPosts } from "@/lib/public.functions";
 import skyline from "@/assets/nairobi-skyline.jpg";
 import portal from "@/assets/portal-preview.jpg";
 
-const feedbackQ = queryOptions({ queryKey: ["feedback", "public"], queryFn: () => listApprovedFeedback() });
-const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts() });
+const feedbackQ = queryOptions({ queryKey: ["feedback", "public"], queryFn: () => listApprovedFeedback().catch(() => []) });
+const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts().catch(() => []) });
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "Centerbolt Technologies Limited — Enterprise technology, engineered in Kenya" },
