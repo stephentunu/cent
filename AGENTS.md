@@ -15,3 +15,4 @@
 - Public pages read data through publishable-key server functions in `src/lib/public.functions.ts`; signed-in pages use the browser client under RLS.
 - Shared business constants and Zod schemas (categories, statuses, KES formatting, limits) live in `src/lib/brand.ts` so forms and tests share one source.
 - Public presentation shares semantic global design tokens and reusable floating-card styling; keeping visual effects centralized preserves theme and reduced-motion consistency without changing portal business logic.
+- Header and footer reuse the same logo component, and the favicon is resized from that logo's symbol so the company identity stays consistent.
