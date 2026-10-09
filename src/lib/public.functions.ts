@@ -6,8 +6,8 @@ import type { Database } from "@/integrations/supabase/types";
 function publicClient() {
   // External hosts (e.g. Vercel) often only expose the VITE_* build-time vars,
   // so fall back to them. These are publishable values, safe to inline.
-  const url = process.env["SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL;
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env["SUPABASE_URL"] || (import.meta.env as { VITE_SUPABASE_URL?: string }).VITE_SUPABASE_URL;
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || (import.meta.env as { VITE_SUPABASE_PUBLISHABLE_KEY?: string }).VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
     throw new Error("Content service is not configured: set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.");
   }
