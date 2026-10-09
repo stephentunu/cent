@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ProjectCTA } from "@/components/public-presentation";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "About — Centerbolt Technologies" },
       { name: "description", content: "A Nairobi engineering firm of 42 people delivering software and infrastructure for Kenyan banks, SACCOs, retailers and logistics companies." },
       { property: "og:title", content: "About Centerbolt Technologies" },
@@ -26,7 +29,7 @@ function About() {
         <div className="absolute inset-0 blueprint-grid" />
         <div className="relative max-w-[1200px] mx-auto px-6 py-20">
           <p className="eyebrow mb-4">(03) About</p>
-          <h1 className="display text-5xl md:text-7xl leading-[0.9] max-w-[16ch] animate-wipe">Built in Nairobi, for the way Kenya runs.</h1>
+          <h1 className="display page-title max-w-[850px] animate-rise">Built in Nairobi, for the way Kenya runs.</h1>
         </div>
       </section>
       <section className="max-w-[1200px] mx-auto px-6 py-20 grid md:grid-cols-2 gap-16">
@@ -35,15 +38,16 @@ function About() {
           <p>We saw the same pattern repeatedly: enterprises paying international rates for consultants who did not understand M-Pesa reconciliation, KRA eTIMS, SASRA reporting or the realities of load-shedding in a data centre in Industrial Area.</p>
           <p>Today our team of 42 serves SACCOs, retailers, logistics firms and county governments. Every engagement is quoted in KES, run from our Westlands office, and tracked transparently in the client portal.</p>
         </div>
-        <div className="grid grid-cols-2 gap-px bg-border border border-border rounded-lg overflow-hidden self-start">
+        <div className="grid grid-cols-2 gap-5 self-start">
           {STATS.map(([n, l]) => (
-            <div key={l} className="bg-background p-8">
+            <div key={l} className="floating-card rounded-lg border border-border bg-card p-5 sm:p-7">
               <p className="display text-4xl text-primary">{n}</p>
-              <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">{l}</p>
+              <p className="mt-2 font-mono text-xs uppercase text-muted-foreground">{l}</p>
             </div>
           ))}
         </div>
       </section>
+      <ProjectCTA />
     </>
   );
 }

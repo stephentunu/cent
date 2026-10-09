@@ -15,6 +15,8 @@ import { CATEGORIES, categoryLabel, feedbackSchema, formatKES, mpesaSchema, serv
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Client Dashboard — Centerbolt" },
       { name: "description", content: "Submit service requests and track their status." },
       { property: "og:title", content: "Client Dashboard — Centerbolt" },
