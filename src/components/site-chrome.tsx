@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { OFFICE } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
+import companyLogo from "@/assets/centerbolt-logo-c.png";
 
 const NAV = [
   { to: "/services", label: "Services" },
@@ -16,8 +17,12 @@ const NAV = [
 
 export function Logo() {
   return (
-    <Link to="/" aria-label="Centerbolt home" className="font-display text-xl font-extrabold sm:text-2xl">
-      CENTER<span className="text-primary">BOLT</span>
+    <Link to="/" aria-label="Centerbolt home" className="flex shrink-0 items-center gap-2.5">
+      <img src={companyLogo} alt="" width={1024} height={1024} className="size-11 shrink-0 object-contain sm:size-12" />
+      <span className="flex flex-col">
+        <span className="font-display text-lg font-extrabold leading-tight sm:text-xl">CENTER<span className="text-primary">BOLT</span></span>
+        <span className="mt-1 text-[9px] font-semibold uppercase leading-tight text-muted-foreground sm:text-[10px]">Technologies Limited</span>
+      </span>
     </Link>
   );
 }
@@ -107,7 +112,7 @@ export function SiteFooter() {
     <footer className="bg-background border-t border-border">
       <div className="max-w-[1200px] mx-auto px-6 py-16 grid md:grid-cols-[1.4fr_1fr_1fr] gap-10">
         <div>
-          <p className="display text-2xl">CENTER<span className="text-primary">BOLT</span></p>
+          <Logo />
           <p className="mt-3 text-sm text-muted-foreground max-w-[34ch]">{OFFICE.address}.</p>
           <p className="mt-1 font-mono text-xs text-muted-foreground">{OFFICE.email} · {OFFICE.phone}</p>
         </div>
