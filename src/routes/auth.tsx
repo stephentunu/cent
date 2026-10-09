@@ -12,6 +12,8 @@ import { authSchema } from "@/lib/brand";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Client Login — Centerbolt Technologies" },
       { name: "description", content: "Sign in or create a Centerbolt client account to request quotes and track projects." },
       { property: "og:title", content: "Client Login — Centerbolt" },

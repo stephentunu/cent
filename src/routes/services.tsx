@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Code2, Cloud, Database, Plug, ShieldCheck, Headphones } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProjectCTA } from "@/components/public-presentation";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Services — Centerbolt Technologies" },
       { name: "description", content: "Custom software, managed cloud, data & AI, M-Pesa integrations, cybersecurity and managed IT for Kenyan enterprises." },
       { property: "og:title", content: "Services — Centerbolt Technologies" },
@@ -12,6 +17,7 @@ export const Route = createFileRoute("/services")({
   component: Services,
 });
 
+const ICONS = [Code2, Cloud, Database, Plug, ShieldCheck, Headphones];
 const ITEMS = [
   { t: "Custom Software", p: "From KES 850,000", d: "Member portals, ERP extensions and internal tools built in TypeScript and Go. Fixed-scope milestones, signed off in your client portal before the next begins." },
   { t: "Managed Cloud", p: "From KES 180,000 / mo", d: "Azure and AWS (Cape Town region) landing zones, Kubernetes operations, cost reviews and a 99.95% uptime SLA with Nairobi on-call engineers." },
@@ -28,22 +34,24 @@ function Services() {
         <div className="absolute inset-0 blueprint-grid" />
         <div className="relative max-w-[1200px] mx-auto px-6 py-20">
           <p className="eyebrow mb-4">(02) Services</p>
-          <h1 className="display text-5xl md:text-7xl leading-[0.9] max-w-[14ch] animate-wipe">Six practices. One delivery standard.</h1>
+          <h1 className="display page-title max-w-[850px] animate-rise">Enterprise technology.<br />One delivery standard.</h1>
         </div>
       </section>
       <section className="max-w-[1200px] mx-auto px-6 py-20">
-        <div className="grid md:grid-cols-2 gap-px bg-border border border-border rounded-lg overflow-hidden">
-          {ITEMS.map((s, i) => (
-            <div key={s.t} className="bg-background p-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {ITEMS.map((s, i) => { const Icon = ICONS[i] ?? Code2; return (
+            <div key={s.t} className="floating-card flex flex-col rounded-lg border border-border bg-card p-7">
+              <Icon className="mb-6 size-8 text-primary" strokeWidth={1.5} />
               <span className="font-mono text-xs text-primary">({String.fromCharCode(97 + i)})</span>
               <h2 className="display text-2xl mt-3">{s.t}</h2>
               <p className="mt-3 text-sm text-muted-foreground">{s.d}</p>
-              <p className="mt-5 font-mono text-sm">{s.p}</p>
+              <p className="mt-auto pt-6 font-mono text-sm">{s.p}</p>
             </div>
-          ))}
+          ); })}
         </div>
-        <Link to="/dashboard" className="inline-block mt-12 bg-primary text-primary-foreground px-7 py-4 font-semibold uppercase tracking-wide rounded-md hover:opacity-90">Request Quote</Link>
+        <Button asChild size="lg" className="mt-10"><Link to="/dashboard">Request Quote <ArrowRight /></Link></Button>
       </section>
+      <ProjectCTA />
     </>
   );
 }

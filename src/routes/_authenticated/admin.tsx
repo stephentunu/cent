@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
   },
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Admin — Centerbolt" },
       { name: "description", content: "Manage service requests and moderate feedback." },
       { property: "og:title", content: "Admin — Centerbolt" },
