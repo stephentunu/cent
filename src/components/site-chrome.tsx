@@ -81,7 +81,7 @@ export function SiteHeader() {
               <Button variant="ghost" onClick={signOut}>Sign out</Button>
             </div>
           ) : (
-            <Button asChild className="hidden sm:inline-flex"><Link to="/auth">Client Login <ArrowRight /></Link></Button>
+            <Button asChild className="hidden sm:inline-flex"><Link to="/auth">Sign in <ArrowRight /></Link></Button>
           )}
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-nav">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -99,7 +99,7 @@ export function SiteHeader() {
               <Button variant="ghost" className="justify-start" onClick={signOut}>Sign out</Button>
             </>
           ) : (
-            <Link to="/auth" onClick={() => setOpen(false)}>Client Login</Link>
+            <Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link>
           )}
         </div>
       )}
@@ -119,7 +119,7 @@ export function SiteFooter() {
         <div>
           <p className="font-mono text-xs uppercase text-muted-foreground mb-3">Engage</p>
           <Link to="/dashboard" className="block text-sm font-semibold hover:text-primary">Request Quote</Link>
-          <Link to="/auth" className="block text-sm hover:text-primary mt-2">Client Login</Link>
+          <Link to="/auth" className="block text-sm hover:text-primary mt-2">Sign in</Link>
           <Link to="/blog" className="block text-sm hover:text-primary mt-2">Insights</Link>
         </div>
         <div>

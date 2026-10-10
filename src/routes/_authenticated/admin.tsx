@@ -8,7 +8,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Download, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
+import { LetterheadEditor } from "@/components/letterhead-editor";
 import { STATUSES, categoryLabel, formatKES, type RequestStatus } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -32,7 +35,20 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function Admin() {
   const qc = useQueryClient();
+  const me = Route.useRouteContext().user.id;
   const [filter, setFilter] = useState("");
+  const users = useQuery({
+    queryKey: ["admin-users"],
+    queryFn: async () => {
+      const [{ data: profiles, error }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+        supabase.from("user_roles").select("user_id, role").eq("role", "admin"),
+      ]);
+      if (error) throw error;
+      const admins = new Set((roles ?? []).map((r) => r.user_id));
+      return (profiles ?? []).map((p) => ({ ...p, isAdmin: admins.has(p.id) }));
+    },
+  });
   const requests = useQuery({
     queryKey: ["admin-requests"],
     queryFn: async () => {
@@ -65,8 +81,31 @@ function Admin() {
     if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["admin-feedback"] });
   };
+  const removeFeedback = async (id: string) => {
+    if (!confirm("Delete this feedback permanently?")) return;
+    const { error } = await supabase.from("feedback").delete().eq("id", id);
+    if (error) return void toast.error(error.message);
+    toast.success("Feedback deleted");
+    qc.invalidateQueries({ queryKey: ["admin-feedback"] });
+  };
+  const setAdmin = async (userId: string, on: boolean) => {
+    const { error } = on
+      ? await supabase.from("user_roles").insert({ user_id: userId, role: "admin" })
+      : await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", "admin");
+    if (error) return void toast.error(error.message);
+    toast.success(on ? "Admin access granted" : "Admin access removed");
+    qc.invalidateQueries({ queryKey: ["admin-users"] });
+  };
 
   const rows = (requests.data ?? []).filter((r) => (r.title + (r.profile?.company ?? "") + (r.profile?.full_name ?? "")).toLowerCase().includes(filter.toLowerCase()));
+  const exportCsv = () => {
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const head = ["Title", "Client", "Company", "Category", "Budget (KES)", "Status", "Created"];
+    const body = rows.map((r) => [r.title, r.profile?.full_name, r.profile?.company, categoryLabel(r.category), r.budget_kes, r.status, r.created_at].map(esc).join(","));
+    const url = URL.createObjectURL(new Blob([[head.join(","), ...body].join("\n")], { type: "text/csv" }));
+    const a = document.createElement("a"); a.href = url; a.download = `centerbolt-requests-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  };
   const pipeline = (requests.data ?? []).filter((r) => r.status !== "REJECTED").reduce((s, r) => s + r.budget_kes, 0);
   const counts = STATUSES.map((s) => ({ ...s, n: (requests.data ?? []).filter((r) => r.status === s.value).length }));
 
@@ -84,12 +123,17 @@ function Admin() {
       </div>
 
       <Tabs defaultValue="requests">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="requests">Service requests</TabsTrigger>
           <TabsTrigger value="feedback">Feedback moderation</TabsTrigger>
+          <TabsTrigger value="users">Clients & access</TabsTrigger>
+          <TabsTrigger value="letterhead">Letterhead</TabsTrigger>
         </TabsList>
         <TabsContent value="requests" className="space-y-4 mt-6">
-          <Input placeholder="Filter by title, client or company…" value={filter} onChange={(e) => setFilter(e.target.value)} className="max-w-sm" />
+          <div className="flex flex-wrap gap-3 justify-between">
+            <Input placeholder="Filter by title, client or company…" value={filter} onChange={(e) => setFilter(e.target.value)} className="max-w-sm" />
+            <Button variant="outline" onClick={exportCsv}><Download /> Export CSV</Button>
+          </div>
           <div className="border border-border rounded-lg overflow-x-auto">
             <Table>
               <TableHeader>
@@ -119,7 +163,7 @@ function Admin() {
         <TabsContent value="feedback" className="mt-6">
           <div className="border border-border rounded-lg overflow-x-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Author</TableHead><TableHead>Message</TableHead><TableHead>Rating</TableHead><TableHead>Published</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Author</TableHead><TableHead>Message</TableHead><TableHead>Rating</TableHead><TableHead>Published</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {(feedback.data ?? []).map((f) => (
                   <TableRow key={f.id}>
@@ -127,11 +171,34 @@ function Admin() {
                     <TableCell className="max-w-[420px] text-sm">{f.message}</TableCell>
                     <TableCell className="font-mono">{f.rating}/5</TableCell>
                     <TableCell><Switch checked={f.is_approved} onCheckedChange={(v) => toggle(f.id, v)} aria-label="Publish feedback" /></TableCell>
+                    <TableCell><Button variant="ghost" size="icon" aria-label="Delete feedback" onClick={() => removeFeedback(f.id)}><Trash2 className="size-4" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
+        </TabsContent>
+        <TabsContent value="users" className="mt-6">
+          <div className="border border-border rounded-lg overflow-x-auto">
+            <Table>
+              <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Company</TableHead><TableHead>Phone</TableHead><TableHead>Requests</TableHead><TableHead>Joined</TableHead><TableHead>Admin access</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {(users.data ?? []).map((u) => (
+                  <TableRow key={u.id}>
+                    <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
+                    <TableCell>{u.company ?? "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">{u.phone ?? "—"}</TableCell>
+                    <TableCell className="font-mono">{(requests.data ?? []).filter((r) => r.user_id === u.id).length}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("en-KE")}</TableCell>
+                    <TableCell><Switch checked={u.isAdmin} disabled={u.id === me} onCheckedChange={(v) => setAdmin(u.id, v)} aria-label="Admin access" /></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+        <TabsContent value="letterhead" className="mt-6">
+          <LetterheadEditor />
         </TabsContent>
       </Tabs>
     </div>
