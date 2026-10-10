@@ -10,29 +10,27 @@ import { Textarea } from "@/components/ui/textarea";
 import logo from "@/assets/centerbolt-logo-c.png";
 
 export type Letterhead = {
-  company: string; tagline: string; address: string; poBox: string; phone: string; email: string; website: string;
-  reference: string; date: string; recipient: string; subject: string; body: string;
-  signatory: string; title: string; footer: string;
+  company: string; poBox: string; email: string; phone: string;
+  reference: string; date: string; recipient: string; salutation: string;
+  subject: string; body: string; closing: string; signatory: string; title: string;
 };
 
-const today = () => new Date().toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" });
+const today = () => new Date().toLocaleDateString("en-GB");
 
 export const DEFAULT_LETTERHEAD: Letterhead = {
-  company: OFFICE.name.toUpperCase(),
-  tagline: "Software · Cloud · Data · Security",
-  address: OFFICE.address,
-  poBox: OFFICE.poBox,
-  phone: OFFICE.phone,
+  company: "CENTERBOLT TECHNOLOGIES LIMITED",
+  poBox: OFFICE.poBox.toUpperCase(),
   email: OFFICE.email,
-  website: "www.centerbolt.co.ke",
-  reference: "CBT/ADM/001",
+  phone: OFFICE.phone,
+  reference: "CBTL/ADM-1/2026",
   date: "",
-  recipient: "The Managing Director\nClient Company Ltd\nNairobi, Kenya",
-  subject: "RE: ",
-  body: "Dear Sir/Madam,\n\n",
-  signatory: "",
-  title: "For: Centerbolt Technologies Limited",
-  footer: "Registered in Kenya · Directors: — · PIN: —",
+  recipient: "THE MANAGER\nCOMPANY NAME\nBRANCH\nNAIROBI",
+  salutation: "Dear Sir,",
+  subject: "SUBJECT OF THE LETTER",
+  body: "The above subject matter refers:\n\nWrite the body of the letter here.\n\nThank you.",
+  closing: "Yours faithfully,",
+  signatory: "Full Name",
+  title: "Designation",
 };
 
 async function toDataUrl(src: string) {
@@ -40,52 +38,53 @@ async function toDataUrl(src: string) {
   return new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });
 }
 
-const ORANGE: [number, number, number] = [226, 88, 34];
-const DARK: [number, number, number] = [24, 27, 33];
-
 async function downloadPdf(l: Letterhead) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, M = 20;
-  doc.addImage(await toDataUrl(logo), "PNG", M, 12, 22, 22);
-  doc.setFont("helvetica", "bold").setFontSize(14).setTextColor(...DARK);
-  const name = doc.splitTextToSize(l.company, 78) as string[];
-  name.forEach((t, i) => doc.text(t, M + 27, 19 + i * 5.5));
-  doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(110).text(l.tagline, M + 27, 20 + name.length * 5.5);
-  doc.setFontSize(8).setTextColor(70);
-  [l.address, l.poBox, `Tel: ${l.phone}`, `${l.email} · ${l.website}`].forEach((t, i) => doc.text(t, W - M, 15 + i * 4.3, { align: "right" }));
-  doc.setFillColor(...ORANGE).rect(M, 38, W - 2 * M, 1.2, "F");
-  doc.setFillColor(...DARK).rect(M, 39.6, W - 2 * M, 0.4, "F");
+  const W = 210, M = 22, CW = W - 2 * M, cx = W / 2;
+  const underline = (text: string, x: number, y: number) => doc.line(x, y + 0.8, x + doc.getTextWidth(text), y + 0.8);
 
-  let y = 50;
-  doc.setFontSize(10).setTextColor(...DARK);
-  doc.text(`Ref: ${l.reference}`, M, y);
-  doc.text(l.date || today(), W - M, y, { align: "right" });
-  y += 10;
-  doc.splitTextToSize(l.recipient, 120).forEach((line: string) => { doc.text(line, M, y); y += 5; });
-  y += 4;
+  doc.addImage(await toDataUrl(logo), "PNG", cx - 13, 10, 26, 26);
+  doc.setFont("times", "bold").setFontSize(20).setTextColor(0).text(l.company, cx, 45, { align: "center" });
+  doc.setFontSize(14).text(l.poBox, cx, 52, { align: "center" });
+  doc.setFont("times", "bolditalic").setFontSize(9.5).setTextColor(0, 112, 192)
+    .text([l.email && `Email. ${l.email}`, l.phone && `Tel. ${l.phone}`].filter(Boolean).join("   |   "), cx, 57, { align: "center" });
+  doc.setTextColor(0).setDrawColor(0).setLineWidth(0.6).line(M, 61, W - M, 61);
+  doc.setLineWidth(0.25).line(M, 62.2, W - M, 62.2);
+
+  let y = 67;
+  doc.setFont("times", "normal").setFontSize(12);
+  doc.text(`Our Ref: ${l.reference}`, M, y);
+  doc.text(`Date:  ${l.date || today()}`, W - M, y, { align: "right" });
+  y += 11;
+  const rec = l.recipient.split("\n");
+  rec.forEach((line, i) => {
+    if (i === rec.length - 1) { doc.setFont("times", "bold"); doc.text(line, M, y); underline(line, M, y); doc.setFont("times", "normal"); }
+    else doc.text(line, M, y);
+    y += 5.5;
+  });
+  y += 5; doc.text(l.salutation, M, y); y += 10;
   if (l.subject.trim()) {
-    doc.setFont("helvetica", "bold");
-    doc.splitTextToSize(l.subject, W - 2 * M).forEach((line: string) => { doc.text(line, M, y); y += 5; });
-    doc.setFont("helvetica", "normal"); y += 3;
+    doc.setFont("times", "bold").text("RE: ", M, y);
+    const off = M + doc.getTextWidth("RE: ");
+    const sub = doc.splitTextToSize(l.subject.toUpperCase(), CW - (off - M)) as string[];
+    sub.forEach((s) => { doc.text(s, off, y); underline(s, off, y); y += 5.5; });
+    doc.setFont("times", "normal"); y += 4.5;
   }
-  const lines = doc.splitTextToSize(l.body, W - 2 * M) as string[];
-  const footer = () => {
-    doc.setFillColor(...ORANGE).rect(0, 287, W, 10, "F");
-    doc.setFontSize(7.5).setTextColor(255).text(l.footer, W / 2, 293, { align: "center" });
-    doc.setFontSize(10).setTextColor(...DARK);
-  };
-  for (const line of lines) {
-    if (y > 270) { footer(); doc.addPage(); y = 25; }
-    doc.text(line, M, y); y += 5;
+  for (const para of l.body.split("\n")) {
+    if (!para.trim()) { y += 4; continue; }
+    const lines = doc.splitTextToSize(para, CW) as string[];
+    lines.forEach((line, i) => {
+      if (y > 275) { doc.addPage(); y = 25; }
+      doc.text(line, M, y, i < lines.length - 1 ? { align: "justify", maxWidth: CW } : undefined);
+      y += 6.5;
+    });
   }
-  if (y > 250) { footer(); doc.addPage(); y = 25; }
-  y += 8; doc.text("Yours faithfully,", M, y); y += 18;
-  doc.setDrawColor(150).line(M, y, M + 60, y); y += 5;
-  if (l.signatory) { doc.setFont("helvetica", "bold").text(l.signatory, M, y); y += 5; doc.setFont("helvetica", "normal"); }
-  doc.text(l.title, M, y);
-  footer();
-  doc.save(`Centerbolt-Letterhead-${(l.reference || "letter").replace(/[^\w-]+/g, "_")}.pdf`);
+  if (y > 250) { doc.addPage(); y = 25; }
+  y += 6; doc.text(l.closing, M, y); y += 13;
+  doc.text(l.signatory, M, y); y += 5.5;
+  doc.setFont("times", "bold").text(l.title, M, y); underline(l.title, M, y);
+  doc.save(`Centerbolt-Letter-${(l.reference || "letter").replace(/[^\w-]+/g, "_")}.pdf`);
 }
 
 export function LetterheadEditor() {
@@ -103,7 +102,7 @@ export function LetterheadEditor() {
     setBusy(true);
     const { error } = await supabase.from("letterhead_settings").upsert({ id: 1, data: l, updated_at: new Date().toISOString() });
     setBusy(false);
-    error ? toast.error(error.message) : toast.success("Letterhead saved");
+    if (error) toast.error(error.message); else toast.success("Letterhead saved");
   };
   const download = async () => {
     setBusy(true);
@@ -114,26 +113,27 @@ export function LetterheadEditor() {
   const field = (k: keyof Letterhead, label: string, area = false) => (
     <div className={area ? "sm:col-span-2" : ""}>
       <Label htmlFor={`lh-${k}`} className="text-xs">{label}</Label>
-      {area ? <Textarea id={`lh-${k}`} value={l[k]} onChange={f(k)} rows={k === "body" ? 10 : 3} /> : <Input id={`lh-${k}`} value={l[k]} onChange={f(k)} />}
+      {area ? <Textarea id={`lh-${k}`} value={l[k]} onChange={f(k)} rows={k === "body" ? 9 : 4} /> : <Input id={`lh-${k}`} value={l[k]} onChange={f(k)} />}
     </div>
   );
+  const rec = l.recipient.split("\n");
 
   return (
     <div className="grid lg:grid-cols-[1fr_1.1fr] gap-8">
       <div className="space-y-6">
         <fieldset className="grid sm:grid-cols-2 gap-3">
           <legend className="eyebrow mb-2">Company header</legend>
-          {field("company", "Company name")}{field("tagline", "Tagline")}
-          {field("address", "Address")}{field("poBox", "P.O. Box")}
-          {field("phone", "Phone")}{field("email", "Email")}
-          {field("website", "Website")}{field("footer", "Footer line")}
+          {field("company", "Company name")}{field("poBox", "P.O. Box")}
+          {field("email", "Email")}{field("phone", "Phone")}
         </fieldset>
         <fieldset className="grid sm:grid-cols-2 gap-3">
           <legend className="eyebrow mb-2">Letter content</legend>
-          {field("reference", "Reference")}{field("date", "Date (blank = today)")}
-          {field("recipient", "Recipient", true)}{field("subject", "Subject", true)}
+          {field("reference", "Our Ref")}{field("date", "Date (blank = today)")}
+          {field("recipient", "Recipient (one line each)", true)}
+          {field("salutation", "Salutation")}{field("subject", "Subject (RE:)")}
           {field("body", "Body", true)}
-          {field("signatory", "Signatory name")}{field("title", "Signatory title")}
+          {field("closing", "Closing")}{field("signatory", "Signatory name")}
+          {field("title", "Signatory designation")}
         </fieldset>
         <div className="flex flex-wrap gap-2">
           <Button onClick={download} disabled={busy}><Download /> Download PDF</Button>
@@ -144,27 +144,22 @@ export function LetterheadEditor() {
 
       <div className="lg:sticky lg:top-24 self-start">
         <p className="eyebrow mb-2">Live preview</p>
-        <div className="aspect-[210/297] bg-card text-card-foreground border border-border rounded-md shadow-lg overflow-hidden flex flex-col text-[10px] leading-snug">
-          <div className="px-[9%] pt-[5%]">
-            <div className="flex justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <img src={logo} alt="" className="size-12 object-contain" />
-                <div><p className="font-display font-extrabold text-sm">{l.company}</p><p className="text-muted-foreground text-[8px]">{l.tagline}</p></div>
-              </div>
-              <div className="text-right text-[8px] text-muted-foreground"><p>{l.address}</p><p>{l.poBox}</p><p>Tel: {l.phone}</p><p>{l.email} · {l.website}</p></div>
-            </div>
-            <div className="mt-3 h-[3px] bg-primary" /><div className="h-px bg-foreground mt-px" />
+        <div className="aspect-[210/297] bg-card text-card-foreground border border-border rounded-md shadow-lg overflow-hidden px-[10%] pt-[4%] text-[10px] leading-snug" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+          <div className="text-center">
+            <img src={logo} alt="" className="size-14 mx-auto object-contain" />
+            <p className="font-bold text-base mt-1">{l.company}</p>
+            <p className="font-bold text-xs">{l.poBox}</p>
+            <p className="italic font-bold text-[8px] text-primary">{[l.email && `Email. ${l.email}`, l.phone && `Tel. ${l.phone}`].filter(Boolean).join("   |   ")}</p>
           </div>
-          <div className="px-[9%] pt-4 flex-1 overflow-hidden whitespace-pre-line">
-            <div className="flex justify-between"><span>Ref: {l.reference}</span><span>{l.date || today()}</span></div>
-            <p className="mt-3">{l.recipient}</p>
-            {l.subject.trim() && <p className="mt-3 font-bold">{l.subject}</p>}
-            <p className="mt-2">{l.body}</p>
-            <p className="mt-4">Yours faithfully,</p>
-            <div className="mt-6 w-32 border-t border-muted-foreground" />
-            {l.signatory && <p className="font-bold">{l.signatory}</p>}<p>{l.title}</p>
-          </div>
-          <div className="bg-primary text-primary-foreground text-center text-[8px] py-1.5">{l.footer}</div>
+          <div className="mt-1.5 border-t-2 border-foreground" /><div className="mt-px border-t border-foreground" />
+          <div className="flex justify-between mt-1"><span>Our Ref: {l.reference}</span><span>Date: {l.date || today()}</span></div>
+          <div className="mt-3">{rec.map((r, i) => <p key={i} className={i === rec.length - 1 ? "font-bold underline" : ""}>{r}</p>)}</div>
+          <p className="mt-2">{l.salutation}</p>
+          {l.subject.trim() && <p className="mt-2 font-bold">RE: <span className="underline">{l.subject.toUpperCase()}</span></p>}
+          <div className="mt-2 text-justify whitespace-pre-line">{l.body}</div>
+          <p className="mt-3">{l.closing}</p>
+          <p className="mt-4">{l.signatory}</p>
+          <p className="font-bold underline">{l.title}</p>
         </div>
       </div>
     </div>
