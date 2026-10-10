@@ -48,8 +48,10 @@ async function downloadPdf(l: Letterhead) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 20;
   doc.addImage(await toDataUrl(logo), "PNG", M, 12, 22, 22);
-  doc.setFont("helvetica", "bold").setFontSize(17).setTextColor(...DARK).text(l.company, M + 27, 21);
-  doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(110).text(l.tagline, M + 27, 27);
+  doc.setFont("helvetica", "bold").setFontSize(14).setTextColor(...DARK);
+  const name = doc.splitTextToSize(l.company, 78) as string[];
+  name.forEach((t, i) => doc.text(t, M + 27, 19 + i * 5.5));
+  doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(110).text(l.tagline, M + 27, 20 + name.length * 5.5);
   doc.setFontSize(8).setTextColor(70);
   [l.address, l.poBox, `Tel: ${l.phone}`, `${l.email} · ${l.website}`].forEach((t, i) => doc.text(t, W - M, 15 + i * 4.3, { align: "right" }));
   doc.setFillColor(...ORANGE).rect(M, 38, W - 2 * M, 1.2, "F");
