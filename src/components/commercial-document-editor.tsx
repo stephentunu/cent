@@ -95,7 +95,7 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
   let clientY = y + 19;
   [data.clientAttention, data.clientAddress, data.clientEmail, ...(kind === "invoice" && data.clientPin ? [`PIN: ${data.clientPin}`] : [])]
     .filter(Boolean).forEach((line) => { doc.text(doc.splitTextToSize(line, 78), margin + 5, clientY); clientY += 4.2; });
-  const overview = kind === "quotation"
+  const overview: [string, string | undefined][] = kind === "quotation"
     ? [["Valid Until:", `${formatCommercialDate(data.validUntil)}`], ["Prepared By:", data.preparedBy], ["Project Ref:", data.projectRef]]
     : [["Payment Due:", formatCommercialDate(data.dueDate)], ["Status:", data.paymentStatus], ["PO Ref:", data.poRef]];
   overview.forEach(([label, value], index) => {
@@ -183,7 +183,12 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
     doc.setLineDashPattern([], 0);
     doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text("REMITTANCE DETAILS", margin + 5, y + 7);
     const columns = [margin + 5, margin + 66, margin + 128];
-    [["Bank Name:", data.bankName], ["Account Name:", data.accountName], ["Paybill / Account No:", data.paybillAccount]].forEach(([label, value], index) => {
+    const remittance: [string, string | undefined][] = [
+      ["Bank Name:", data.bankName],
+      ["Account Name:", data.accountName],
+      ["Paybill / Account No:", data.paybillAccount],
+    ];
+    remittance.forEach(([label, value], index) => {
       const x = columns[index] ?? margin + 5;
       doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(...colors.ink).text(label, x, y + 14);
       doc.setFont("helvetica", "normal").setTextColor(...colors.muted).text(doc.splitTextToSize(value || "—", 56), x, y + 20);
