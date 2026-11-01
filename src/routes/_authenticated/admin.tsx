@@ -12,9 +12,7 @@ import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { LetterheadEditor } from "@/components/letterhead-editor";
-import { QuotationEditor } from "@/components/quotation-editor";
-import { InvoiceEditor } from "@/components/invoice-editor";
-import { ReceiptEditor } from "@/components/receipt-editor";
+import { CommercialDocumentEditor } from "@/components/commercial-document-editor";
 import { STATUSES, categoryLabel, formatKES, type RequestStatus } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -133,7 +131,6 @@ function Admin() {
           <TabsTrigger value="letterhead">Letterhead</TabsTrigger>
           <TabsTrigger value="quotation">Quotation</TabsTrigger>
           <TabsTrigger value="invoice">Invoice</TabsTrigger>
-          <TabsTrigger value="receipt">Receipt</TabsTrigger>
         </TabsList>
         <TabsContent value="requests" className="space-y-4 mt-6">
           <div className="flex flex-wrap gap-3 justify-between">
@@ -207,13 +204,10 @@ function Admin() {
           <LetterheadEditor />
         </TabsContent>
         <TabsContent value="quotation" className="mt-6">
-          <QuotationEditor />
+          <CommercialDocumentEditor kind="quotation" />
         </TabsContent>
         <TabsContent value="invoice" className="mt-6">
-          <InvoiceEditor />
-        </TabsContent>
-        <TabsContent value="receipt" className="mt-6">
-          <ReceiptEditor />
+          <CommercialDocumentEditor kind="invoice" />
         </TabsContent>
       </Tabs>
     </div>

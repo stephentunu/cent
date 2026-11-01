@@ -95,7 +95,7 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
   let clientY = y + 19;
   [data.clientAttention, data.clientAddress, data.clientEmail, ...(kind === "invoice" && data.clientPin ? [`PIN: ${data.clientPin}`] : [])]
     .filter(Boolean).forEach((line) => { doc.text(doc.splitTextToSize(line, 78), margin + 5, clientY); clientY += 4.2; });
-  const overview: [string, string | undefined][] = kind === "quotation"
+  const overview: [string, string][] = kind === "quotation"
     ? [["Valid Until:", `${formatCommercialDate(data.validUntil)}`], ["Prepared By:", data.preparedBy], ["Project Ref:", data.projectRef]]
     : [["Payment Due:", formatCommercialDate(data.dueDate)], ["Status:", data.paymentStatus], ["PO Ref:", data.poRef]];
   overview.forEach(([label, value], index) => {
@@ -183,11 +183,7 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
     doc.setLineDashPattern([], 0);
     doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text("REMITTANCE DETAILS", margin + 5, y + 7);
     const columns = [margin + 5, margin + 66, margin + 128];
-    const remittance: [string, string | undefined][] = [
-      ["Bank Name:", data.bankName],
-      ["Account Name:", data.accountName],
-      ["Paybill / Account No:", data.paybillAccount],
-    ];
+    const remittance: [string, string][] = [["Bank Name:", data.bankName], ["Account Name:", data.accountName], ["Paybill / Account No:", data.paybillAccount]];
     remittance.forEach(([label, value], index) => {
       const x = columns[index] ?? margin + 5;
       doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(...colors.ink).text(label, x, y + 14);
@@ -317,7 +313,7 @@ export function CommercialDocumentEditor({ kind }: { kind: Kind }) {
               <img src={logo} alt="Centerbolt logo" className="size-12 shrink-0 object-contain" />
               <div className="min-w-0"><p className="font-display font-bold leading-tight">{OFFICE.name}</p><p className="mt-1 text-xs text-muted-foreground">{OFFICE.address}</p><p className="text-xs text-muted-foreground">{OFFICE.email} · {OFFICE.phone}</p></div>
             </div>
-            <div className="text-right"><span className={`inline-block border px-2 py-1 text-[10px] font-bold ${isQuote ? "border-primary/30 text-primary" : "border-green-700/30 text-green-700 dark:text-green-400"}`}>{isQuote ? "OFFICIAL QUOTATION" : "TAX INVOICE"}</span><p className="mt-2 break-all font-mono text-sm font-semibold">#{document.number || "—"}</p><p className="text-xs text-muted-foreground">{formatCommercialDate(document.issueDate)}</p></div>
+            <div className="text-right"><span className="inline-block border border-primary/30 px-2 py-1 text-[10px] font-bold text-primary">{isQuote ? "OFFICIAL QUOTATION" : "TAX INVOICE"}</span><p className="mt-2 break-all font-mono text-sm font-semibold">#{document.number || "—"}</p><p className="text-xs text-muted-foreground">{formatCommercialDate(document.issueDate)}</p></div>
           </div>
 
           <div className="grid gap-4 border-b border-border bg-muted/40 p-4 sm:grid-cols-2 sm:p-5">
