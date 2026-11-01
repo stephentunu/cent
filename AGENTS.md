@@ -16,3 +16,4 @@
 - Shared business constants and Zod schemas (categories, statuses, KES formatting, limits) live in `src/lib/brand.ts` so forms and tests share one source.
 - Public presentation shares semantic global design tokens and reusable floating-card styling; keeping visual effects centralized preserves theme and reduced-motion consistency without changing portal business logic.
 - Header and footer reuse the same logo component, and the favicon is resized from that logo's symbol so the company identity stays consistent.
+- Keep quotation and invoice authoring together in the admin workspace, share pure KES/VAT calculations, and generate branded PDFs in the browser to avoid persisting client financial details.
