@@ -24,8 +24,9 @@ function companyLogoData(): Promise<string> {
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
+      const scale = Math.min(1, 320 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const context = canvas.getContext("2d");
       if (!context) return reject(new Error("Could not prepare the logo"));
       context.drawImage(image, 0, 0);
@@ -330,7 +331,7 @@ export function CommercialDocumentEditor({ kind }: { kind: Kind }) {
 
           <div className="grid gap-5 p-4 sm:grid-cols-[1fr_auto] sm:p-5">
             <div className="border-l-2 border-primary pl-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">{isQuote ? "Terms & conditions" : "Payment instructions"}</p><p className="mt-2 whitespace-pre-line text-xs text-muted-foreground">{isQuote ? document.terms : document.paymentInstructions}</p></div>
-            <dl className="grid grid-cols-[auto_auto] gap-x-5 gap-y-2 text-right text-sm"><dt className="text-muted-foreground">Subtotal</dt><dd className="font-mono">{formatKES(totals.subtotal)}</dd><dt className="text-muted-foreground">VAT ({document.vatRate}%)</dt><dd className="font-mono">{formatKES(totals.vat)}</dd><dt className="text-muted-foreground">Discount</dt><dd className="font-mono">− {formatKES(totals.discount)}</dd><dt className="col-span-2 border-t border-foreground pt-2 font-bold">{isQuote ? "Total" : "Amount due"}<span className="ml-4 font-mono text-primary">{formatKES(totals.total)}</span></dt></dl>
+            <dl className="grid grid-cols-[auto_auto] gap-x-5 gap-y-2 text-right text-sm"><dt className="text-muted-foreground">Subtotal</dt><dd className="font-mono">{formatKES(totals.subtotal)}</dd><dt className="text-muted-foreground">VAT ({document.vatRate}%)</dt><dd className="font-mono">{formatKES(totals.vat)}</dd><dt className="text-muted-foreground">Discount</dt><dd className="font-mono">− {formatKES(totals.discount)}</dd><dt className="border-t border-foreground pt-2 font-bold">{isQuote ? "Total" : "Amount due"}</dt><dd className="border-t border-foreground pt-2 font-mono font-bold text-primary">{formatKES(totals.total)}</dd></dl>
           </div>
           {isQuote ? <div className="m-4 border border-dashed border-border p-4 sm:m-5"><p className="text-xs font-bold uppercase text-muted-foreground">Acceptance & authorization</p><p className="mt-2 text-xs text-muted-foreground">To accept this quotation, please sign below or confirm via formal purchase order.</p><div className="mt-4 flex flex-wrap justify-between gap-4 border-t border-border pt-3 text-xs font-semibold"><span>Client signature: ___________________</span><span>Date: ______________</span></div></div> : <div className="m-4 border border-dashed border-border p-4 sm:m-5"><p className="text-xs font-bold uppercase text-muted-foreground">Remittance details</p><div className="mt-3 grid gap-3 text-xs sm:grid-cols-3"><p><strong>Bank name:</strong><br />{document.bankName || "—"}</p><p><strong>Account name:</strong><br />{document.accountName || "—"}</p><p><strong>Paybill / account no:</strong><br />{document.paybillAccount || "—"}</p></div></div>}
         </div>

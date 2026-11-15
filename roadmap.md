@@ -11,4 +11,4 @@
 - [x] Rename Client Login to Sign in; route admins to the admin console.
 - [x] Create admin account and admin tools (clients/access, CSV export, feedback delete).
 - [x] Editable, downloadable letterhead matching the uploaded sample with the Centerbolt logo.
-- [ ] Add editable quotation and invoice sections based on the uploaded reference PDF, with Centerbolt branding and downloads.
+- [x] Add editable quotation and invoice sections based on the uploaded reference PDF, with Centerbolt branding and downloads.
