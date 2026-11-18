@@ -48,6 +48,8 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
   const margin = 15;
   const contentWidth = width - margin * 2;
   const right = width - margin;
+  const bottom = 278;
+  const lineHeight = 4.4;
   const colors = {
     ink: [25, 31, 44] as [number, number, number],
     muted: [92, 104, 121] as [number, number, number],
@@ -61,115 +63,193 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
   let y = 20;
 
   const pageHeader = () => {
-    doc.addImage(imageData, "PNG", margin, 10, 20, 20);
-    doc.setFont("helvetica", "bold").setFontSize(18).setTextColor(...colors.ink).text(OFFICE.name.toUpperCase(), margin + 25, 17);
-    doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(...colors.muted);
-    doc.text(OFFICE.address, margin + 25, 23);
-    doc.text(`${OFFICE.poBox} · ${OFFICE.email} · ${OFFICE.phone}`, margin + 25, 28);
-    doc.setDrawColor(...colors.line).setLineWidth(0.5).line(margin, 35, right, 35);
-    doc.setFillColor(...badgeColor).roundedRect(right - 48, 10, 48, 8, 1, 1, "F");
-    doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(255).text(title, right - 24, 15.4, { align: "center" });
-    doc.setTextColor(...colors.ink).setFontSize(12).text(`#${data.number}`, right, 24, { align: "right" });
-    doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(...colors.muted);
+    const infoX = margin + 24;
+    const infoWidth = 105;
+    let infoY = 15;
+    doc.addImage(imageData, "PNG", margin, 10, 18, 18);
+    doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(...colors.ink);
+    const companyLines = doc.splitTextToSize(OFFICE.name.toUpperCase(), infoWidth) as string[];
+    doc.text(companyLines, infoX, infoY);
+    infoY += companyLines.length * 5.1 + 1.5;
+    doc.setFont("helvetica", "normal").setFontSize(8.2).setTextColor(...colors.muted);
+    const addressLines = doc.splitTextToSize(OFFICE.address, infoWidth) as string[];
+    doc.text(addressLines, infoX, infoY);
+    infoY += addressLines.length * 3.8;
+    const contactLines = doc.splitTextToSize(`${OFFICE.poBox} · ${OFFICE.email} · ${OFFICE.phone}`, infoWidth) as string[];
+    doc.text(contactLines, infoX, infoY);
+    infoY += contactLines.length * 3.8;
+
+    const panelX = 151;
+    const panelWidth = right - panelX;
+    doc.setFillColor(...badgeColor).roundedRect(panelX, 10, panelWidth, 8, 1, 1, "F");
+    doc.setFont("helvetica", "bold").setFontSize(7.6).setTextColor(255).text(title, panelX + panelWidth / 2, 15.4, { align: "center" });
+    doc.setTextColor(...colors.ink).setFontSize(11).text(`#${data.number}`, right, 24, { align: "right" });
+    doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...colors.muted);
     doc.text(`${kind === "invoice" ? "Issue date" : "Date"}: ${formatCommercialDate(data.issueDate)}`, right, 30, { align: "right" });
+
+    const ruleY = Math.max(35, infoY + 2);
+    doc.setDrawColor(...colors.line).setLineWidth(0.5).line(margin, ruleY, right, ruleY);
+    return ruleY + 7;
   };
   const tableHeader = (top: number) => {
     doc.setFillColor(...colors.ink).rect(margin, top, contentWidth, 9, "F");
     doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(255);
     doc.text("#", margin + 4, top + 5.8);
-    doc.text(kind === "quotation" ? "ITEM DESCRIPTION" : "ITEM & SERVICES RENDERED", margin + 12, top + 5.8);
-    doc.text("QTY", 130, top + 5.8, { align: "right" });
-    doc.text(kind === "quotation" ? "UNIT PRICE" : "RATE (KES)", 163, top + 5.8, { align: "right" });
+    doc.setFontSize(7.5).text(kind === "quotation" ? "ITEM DESCRIPTION" : "ITEM & SERVICES RENDERED", margin + 12, top + 5.8);
+    doc.text("QTY", 129, top + 5.8, { align: "right" });
+    doc.text(kind === "quotation" ? "UNIT PRICE" : "RATE (KES)", 161, top + 5.8, { align: "right" });
     doc.text(kind === "quotation" ? "TOTAL (KES)" : "AMOUNT (KES)", right - 3, top + 5.8, { align: "right" });
   };
+  const newTablePage = () => {
+    y = pageHeader() + 2;
+    tableHeader(y);
+    y += 11;
+  };
 
-  pageHeader();
-  y = 41;
-  const summaryHeight = 37;
-  doc.setFillColor(...colors.pale).setDrawColor(...colors.line).roundedRect(margin, y, contentWidth, summaryHeight, 2, 2, "FD");
-  doc.setFont("helvetica", "bold").setFontSize(9).setTextColor(...colors.muted);
-  doc.text(kind === "quotation" ? "PREPARED FOR:" : "BILLED TO:", margin + 5, y + 7);
-  doc.text(kind === "quotation" ? "QUOTATION OVERVIEW:" : "PAYMENT INFO:", 110, y + 7);
-  doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(...colors.ink);
-  doc.setFont("helvetica", "bold").text(data.clientName || "Client name", margin + 5, y + 14);
-  doc.setFont("helvetica", "normal");
-  let clientY = y + 19;
-  [data.clientAttention, data.clientAddress, data.clientEmail, ...(kind === "invoice" && data.clientPin ? [`PIN: ${data.clientPin}`] : [])]
-    .filter(Boolean).forEach((line) => { doc.text(doc.splitTextToSize(line, 78), margin + 5, clientY); clientY += 4.2; });
+  y = pageHeader();
+  const summaryY = y;
+  const clientLines: { text: string; bold: boolean }[] = [
+    { text: data.clientName || "Client name", bold: true },
+    ...(data.clientAttention ? [{ text: `Attention: ${data.clientAttention}`, bold: false }] : []),
+    ...(data.clientAddress ? [{ text: `Address: ${data.clientAddress}`, bold: false }] : []),
+    ...(data.clientEmail ? [{ text: `Email: ${data.clientEmail}`, bold: false }] : []),
+    ...(kind === "invoice" && data.clientPin ? [{ text: `PIN: ${data.clientPin}`, bold: false }] : []),
+  ];
+  const wrappedClientLines = clientLines.map(({ text, bold }) => {
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(8.5);
+    return { text: doc.splitTextToSize(text, 79) as string[], bold };
+  });
+
   const overview: [string, string][] = kind === "quotation"
     ? [["Valid Until:", `${formatCommercialDate(data.validUntil)}`], ["Prepared By:", data.preparedBy], ["Project Ref:", data.projectRef]]
     : [["Payment Due:", formatCommercialDate(data.dueDate)], ["Status:", data.paymentStatus], ["PO Ref:", data.poRef]];
-  overview.forEach(([label, value], index) => {
-    const oy = y + 14 + index * 6;
-    doc.setFont("helvetica", "bold").text(label, 110, oy);
-    doc.setFont("helvetica", "normal").text(doc.splitTextToSize(value || "—", 73), 135, oy);
+  const wrappedOverview = overview.map(([label, value]) => {
+    doc.setFont("helvetica", "bold").setFontSize(8);
+    const labelLines = doc.splitTextToSize(label, 25) as string[];
+    doc.setFont("helvetica", "normal").setFontSize(8.5);
+    const valueLines = doc.splitTextToSize(value || "—", 48) as string[];
+    return { labelLines, valueLines };
   });
 
-  y += summaryHeight + 8;
+  const clientHeight = wrappedClientLines.reduce((sum, line) => sum + Math.max(1, line.text.length) * 4.1, 0);
+  const overviewHeight = wrappedOverview.reduce(
+    (sum, row) => sum + Math.max(row.labelLines.length, row.valueLines.length, 1) * 4.3 + 1,
+    0,
+  );
+  const summaryHeight = Math.max(clientHeight, overviewHeight) + 18;
+  doc.setFillColor(...colors.pale).setDrawColor(...colors.line).roundedRect(margin, summaryY, contentWidth, summaryHeight, 2, 2, "FD");
+  doc.setFont("helvetica", "bold").setFontSize(9).setTextColor(...colors.muted);
+  doc.text(kind === "quotation" ? "PREPARED FOR" : "BILLED TO", margin + 5, summaryY + 6);
+  doc.text(kind === "quotation" ? "QUOTATION OVERVIEW" : "PAYMENT INFO", 110, summaryY + 6);
+  let clientY = summaryY + 13;
+  wrappedClientLines.forEach(({ text, bold }) => {
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(8.5).setTextColor(...colors.ink);
+    doc.text(text, margin + 5, clientY);
+    clientY += Math.max(1, text.length) * 4.1;
+  });
+  let overviewY = summaryY + 13;
+  wrappedOverview.forEach(({ labelLines, valueLines }) => {
+    doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(...colors.ink);
+    doc.text(labelLines, 110, overviewY);
+    doc.setFont("helvetica", "normal").setFontSize(8.5);
+    doc.text(valueLines, 137, overviewY);
+    overviewY += Math.max(labelLines.length, valueLines.length, 1) * 4.3 + 1;
+  });
+
+  y = summaryY + summaryHeight + 7;
+  if (y + 22 > bottom) newTablePage();
   tableHeader(y);
-  y += 9;
-  doc.setFont("helvetica", "normal").setFontSize(8.5);
+  y += 11;
   data.lines.forEach((line, index) => {
-    const descriptionLines = doc.splitTextToSize(line.description || "Item description", 95) as string[];
-    const detailLines = line.details.trim() ? doc.splitTextToSize(line.details, 95) as string[] : [];
-    const rowHeight = Math.max(13, 5 + descriptionLines.length * 4 + detailLines.length * 3.8);
-    if (y + rowHeight > 268) {
-      doc.addPage(); pageHeader(); y = 42; tableHeader(y); y += 9;
-    }
-    if (index % 2 === 1) doc.setFillColor(...colors.pale).rect(margin, y, contentWidth, rowHeight, "F");
-    doc.setDrawColor(...colors.line).setLineWidth(0.2).line(margin, y + rowHeight, right, y + rowHeight);
-    doc.setTextColor(...colors.ink);
-    doc.text(String(index + 1), margin + 4, y + 5);
-    doc.setFont("helvetica", "bold").text(descriptionLines, margin + 12, y + 5);
+    doc.setFont("helvetica", "bold").setFontSize(8.5);
+    const descriptionLines = doc.splitTextToSize(line.description || "Item description", 88) as string[];
     doc.setFont("helvetica", "normal");
-    detailLines.forEach((lineText, detailIndex) => {
-      doc.setTextColor(...colors.muted).text(lineText, margin + 12, y + 5 + descriptionLines.length * 4 + detailIndex * 3.8);
-    });
-    doc.setTextColor(...colors.ink);
-    const qtyText = String(line.quantity);
-    doc.text(qtyText, 130, y + 5, { align: "right" });
-    doc.text(formatKES(line.unitPrice), 163, y + 5, { align: "right" });
-    doc.setFont("helvetica", "bold").text(formatKES(totals.lineTotals[index] ?? 0), right - 3, y + 5, { align: "right" });
-    doc.setFont("helvetica", "normal");
-    y += rowHeight;
+    const detailLines = line.details.trim() ? doc.splitTextToSize(line.details, 88) as string[] : [];
+    const textLines = [
+      ...descriptionLines.map((text) => ({ text, bold: true })),
+      ...detailLines.map((text) => ({ text, bold: false })),
+    ];
+    let textIndex = 0;
+    let firstChunk = true;
+    do {
+      if (y + 13 > bottom) newTablePage();
+      const slots = Math.max(1, Math.floor((bottom - y - 7) / lineHeight));
+      const chunk = textLines.slice(textIndex, textIndex + slots);
+      const rowHeight = Math.max(13, 7 + chunk.length * lineHeight);
+      if (index % 2 === 1) doc.setFillColor(...colors.pale).rect(margin, y, contentWidth, rowHeight, "F");
+      doc.setDrawColor(...colors.line).setLineWidth(0.2).line(margin, y + rowHeight, right, y + rowHeight);
+      if (firstChunk) {
+        doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...colors.ink).text(String(index + 1), margin + 4, y + 5.5);
+        doc.text(String(line.quantity), 129, y + 5.5, { align: "right" });
+        doc.text(formatKES(line.unitPrice), 161, y + 5.5, { align: "right" });
+        doc.setFont("helvetica", "bold").text(formatKES(totals.lineTotals[index] ?? 0), right - 3, y + 5.5, { align: "right" });
+      }
+      chunk.forEach(({ text, bold }, chunkIndex) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(8.5).setTextColor(...(bold ? colors.ink : colors.muted));
+        doc.text(text, margin + 12, y + 5.5 + chunkIndex * lineHeight);
+      });
+      y += rowHeight;
+      textIndex += chunk.length;
+      firstChunk = false;
+      if (textIndex < textLines.length) newTablePage();
+    } while (textIndex < textLines.length);
   });
 
   y += 7;
-  if (y > 250) { doc.addPage(); pageHeader(); y = 43; }
   const extraText = kind === "quotation" ? data.terms : data.paymentInstructions;
   const extraTitle = kind === "quotation" ? "TERMS & CONDITIONS:" : "PAYMENT INSTRUCTIONS:";
   const extraLines: string[] = [];
   extraText.split("\n").forEach((line) => {
-    const wrapped = doc.splitTextToSize(line.trim() ? `• ${line}` : "", 90) as string[];
+    const wrapped = doc.splitTextToSize(line.trim() ? `• ${line}` : "", contentWidth - 14) as string[];
     extraLines.push(...wrapped);
   });
-  const boxHeight = Math.max(29, 11 + extraLines.filter(Boolean).length * 4.2);
-  doc.setFillColor(...colors.pale).roundedRect(margin, y, 95, boxHeight, 2, 2, "F");
-  doc.setFillColor(...colors.orange).rect(margin, y, 1.2, boxHeight, "F");
-  doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text(extraTitle, margin + 5, y + 7);
-  doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...colors.muted);
-  let extraY = y + 13;
-  extraLines.filter(Boolean).forEach((line) => {
-    if (extraY < y + boxHeight - 3) { doc.text(line, margin + 5, extraY); extraY += 4.2; }
-  });
+  let extraIndex = 0;
+  let showExtraHeading = true;
+  do {
+    if (y + 22 > bottom) { doc.addPage(); y = pageHeader() + 5; }
+    const availableLines = Math.max(1, Math.floor((bottom - y - 15) / lineHeight));
+    const chunk = extraLines.slice(extraIndex, extraIndex + availableLines);
+    const boxHeight = Math.max(20, 13 + chunk.length * lineHeight);
+    doc.setFillColor(...colors.pale).roundedRect(margin, y, contentWidth, boxHeight, 2, 2, "F");
+    doc.setFillColor(...colors.orange).rect(margin, y, 1.2, boxHeight, "F");
+    doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted)
+      .text(showExtraHeading ? extraTitle : `${extraTitle} (CONTINUED)`, margin + 5, y + 7);
+    doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...colors.muted);
+    chunk.forEach((lineText, chunkIndex) => {
+      if (lineText) doc.text(lineText, margin + 5, y + 13 + chunkIndex * lineHeight);
+    });
+    y += boxHeight + 7;
+    extraIndex += chunk.length;
+    showExtraHeading = false;
+    if (extraIndex < extraLines.length) { doc.addPage(); y = pageHeader() + 5; }
+  } while (extraIndex < extraLines.length);
 
-  const totalsX = 120;
+  const totalsHeight = 34;
+  const remittanceRows = [data.bankName, data.accountName, data.paybillAccount].map((value) => {
+    doc.setFont("helvetica", "normal").setFontSize(8);
+    return doc.splitTextToSize(value || "—", 51) as string[];
+  });
+  const remittanceHeight = kind === "invoice" ? 18 + Math.max(...remittanceRows.map((lines) => lines.length)) * 4.2 : 0;
+  if (y + totalsHeight + remittanceHeight + 14 > bottom) { doc.addPage(); y = pageHeader() + 5; }
+
+  const totalsX = 118;
   const moneyRow = (label: string, value: number, rowY: number, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(bold ? 10 : 9).setTextColor(...colors.ink);
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(bold ? 10 : 8.7).setTextColor(...colors.ink);
     doc.text(label, totalsX, rowY);
     doc.text(formatKES(value), right - 3, rowY, { align: "right" });
   };
-  let totalY = y + 7;
-  moneyRow("Subtotal:", totals.subtotal, totalY); totalY += 7;
-  moneyRow(`VAT (${data.vatRate}%):`, totals.vat, totalY); totalY += 7;
-  moneyRow("Discount:", -totals.discount, totalY); totalY += 3;
-  doc.setDrawColor(...colors.ink).setLineWidth(0.8).line(totalsX, totalY, right, totalY); totalY += 7;
-  moneyRow(kind === "invoice" ? "Amount Due:" : "Total:", totals.total, totalY, true);
-  y += Math.max(boxHeight, totalY - y) + 9;
+  doc.setFillColor(...colors.pale).roundedRect(totalsX - 4, y, right - totalsX + 4, totalsHeight, 2, 2, "F");
+  let totalY = y + 6;
+  moneyRow("Subtotal:", totals.subtotal, totalY); totalY += 5.8;
+  moneyRow(`VAT (${data.vatRate}%):`, totals.vat, totalY); totalY += 5.8;
+  moneyRow("Discount:", -totals.discount, totalY); totalY += 2;
+  doc.setDrawColor(...colors.line).setLineWidth(0.5).line(totalsX, totalY, right - 4, totalY); totalY += 6.5;
+  moneyRow(kind === "invoice" ? "AMOUNT DUE" : "TOTAL", totals.total, totalY, true);
+  y += totalsHeight + 8;
 
   if (kind === "quotation") {
-    if (y > 258) { doc.addPage(); pageHeader(); y = 45; }
-    const authHeight = 23;
+    const authHeight = 24;
+    if (y + authHeight > bottom) { doc.addPage(); y = pageHeader() + 5; }
     doc.setDrawColor(...colors.line).setLineDashPattern([1.5, 1.5], 0).roundedRect(margin, y, contentWidth, authHeight, 2, 2, "S");
     doc.setLineDashPattern([], 0);
     doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text("ACCEPTANCE & AUTHORIZATION", margin + 5, y + 6);
@@ -178,18 +258,26 @@ async function downloadCommercialPdf(kind: Kind, data: CommercialDocument) {
     doc.setFont("helvetica", "bold").text("Client Signature: __________________________", margin + 5, y + 20);
     doc.text("Date: ______________", right - 5, y + 20, { align: "right" });
   } else {
-    if (y > 258) { doc.addPage(); pageHeader(); y = 45; }
-    const remittanceHeight = 26;
-    doc.setDrawColor(...colors.line).setLineDashPattern([1.5, 1.5], 0).roundedRect(margin, y, contentWidth, remittanceHeight, 2, 2, "S");
-    doc.setLineDashPattern([], 0);
-    doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text("REMITTANCE DETAILS", margin + 5, y + 7);
-    const columns = [margin + 5, margin + 66, margin + 128];
+    if (y + remittanceHeight > bottom) { doc.addPage(); y = pageHeader() + 5; }
+    doc.setFillColor(...colors.pale).setDrawColor(...colors.line).roundedRect(margin, y, contentWidth, remittanceHeight, 2, 2, "FD");
+    doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(...colors.muted).text("REMITTANCE DETAILS", margin + 5, y + 6);
+    const columns = [margin + 5, margin + 65, margin + 125];
     const remittance: [string, string][] = [["Bank Name:", data.bankName], ["Account Name:", data.accountName], ["Paybill / Account No:", data.paybillAccount]];
     remittance.forEach(([label, value], index) => {
       const x = columns[index] ?? margin + 5;
-      doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(...colors.ink).text(label, x, y + 14);
-      doc.setFont("helvetica", "normal").setTextColor(...colors.muted).text(doc.splitTextToSize(value || "—", 56), x, y + 20);
+      const lines = remittanceRows[index] ?? ["—"];
+      doc.setFont("helvetica", "bold").setFontSize(7.5).setTextColor(...colors.ink).text(label, x, y + 12);
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...colors.muted).text(lines, x, y + 17);
     });
+  }
+
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page);
+    doc.setDrawColor(...colors.line).setLineWidth(0.3).line(margin, 285, right, 285);
+    doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(...colors.muted);
+    doc.text(`${OFFICE.name} · ${title}`, margin, 290);
+    doc.text(`Page ${page} of ${pageCount}`, right, 290, { align: "right" });
   }
 
   const filename = `${kind === "quotation" ? "Centerbolt-Quotation" : "Centerbolt-Invoice"}-${cleanFilePart(data.number)}.pdf`;
