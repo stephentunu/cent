@@ -16,6 +16,7 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:title", content: "Insights — Centerbolt Engineering Blog" },
       { property: "og:description", content: "Field notes from Centerbolt's Nairobi engineering team." },
     ],
+    links: [{ rel: "canonical", href: "/blog/" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(postsQ),
   errorComponent: () => <p className="p-12 text-center">Couldn't load articles.</p>,

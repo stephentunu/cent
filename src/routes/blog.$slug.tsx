@@ -8,7 +8,7 @@ export const Route = createFileRoute("/blog/$slug")({
     return { post };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Article not found — Centerbolt" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData) return { meta: [{ title: "Article not found — Centerbolt" }, { name: "robots", content: "noindex, follow" }] };
     const { post } = loaderData;
     return {
       meta: [
@@ -17,8 +17,22 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: `/blog/${post.slug}` },
         { name: "twitter:card", content: "summary_large_image" },
       ],
+      links: [{ rel: "canonical", href: `/blog/${post.slug}` }],
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.published_at,
+          author: { "@type": "Organization", name: post.author },
+          publisher: { "@type": "Organization", name: "Centerbolt Technologies Limited" },
+        }).replace(/</g, "\\u003c"),
+      }],
     };
   },
   errorComponent: () => <p className="p-12 text-center">Couldn't load this article.</p>,

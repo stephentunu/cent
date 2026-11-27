@@ -13,6 +13,7 @@ export const Route = createFileRoute("/services")({
       { property: "og:title", content: "Services — Centerbolt Technologies" },
       { property: "og:description", content: "Six practice areas, priced in KES, delivered from Nairobi." },
     ],
+    links: [{ rel: "canonical", href: "/services" }],
   }),
   component: Services,
 });

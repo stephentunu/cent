@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Custom software, managed cloud and data engineering for Kenyan enterprises." },
       { name: "author", content: "Centerbolt Technologies Limited" },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Centerbolt Technologies Limited" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

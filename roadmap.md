@@ -12,7 +12,8 @@
 - [x] Create admin account and admin tools (clients/access, CSV export, feedback delete).
 - [x] Editable, downloadable letterhead matching the uploaded sample with the Centerbolt logo.
 - [x] Add editable quotation and invoice sections based on the uploaded reference PDF, with Centerbolt branding and downloads.
-- [ ] Correct invoice PDF content overlaps and verify the updated layout.
+- [x] Correct invoice PDF content overlaps and verify the updated layout.
 
 # SEO
-- [ ] Review SEO findings and apply the requested site-wide SEO improvements.
+- [ ] Add page-specific canonical URLs and article structured data; exclude account pages from search indexing.
+- [ ] Create and verify a sitemap for public pages, with the current site origin, and reference it from robots.txt.

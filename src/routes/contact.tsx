@@ -13,6 +13,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "Contact Centerbolt Technologies" },
       { property: "og:description", content: "Westlands Business Park, Nairobi. Quotes returned within two working days." },
     ],
+    links: [{ rel: "canonical", href: "/contact" }],
   }),
   component: Contact,
 });

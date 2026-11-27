@@ -18,6 +18,7 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create a Centerbolt client account to request quotes and track projects." },
       { property: "og:title", content: "Sign in — Centerbolt" },
       { property: "og:description", content: "Secure access to the Centerbolt client portal." },
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: AuthPage,

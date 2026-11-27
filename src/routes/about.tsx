@@ -11,6 +11,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:title", content: "About Centerbolt Technologies" },
       { property: "og:description", content: "Founded in Nairobi in 2017. 120+ engagements delivered across East Africa." },
     ],
+    links: [{ rel: "canonical", href: "/about" }],
   }),
   component: About,
 });

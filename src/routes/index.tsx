@@ -11,13 +11,18 @@ import portal from "@/assets/portal-preview.jpg";
 const feedbackQ = queryOptions({ queryKey: ["feedback", "public"], queryFn: () => listApprovedFeedback().catch(() => []) });
 const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts().catch(() => []) });
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "Centerbolt Technologies Limited — Enterprise technology, engineered in Kenya" },
-    { name: "description", content: "Nairobi engineering firm building enterprise software, M-Pesa integrations, managed cloud and data platforms for Kenyan businesses." },
-    { property: "og:title", content: "Centerbolt Technologies Limited — Enterprise technology" },
-    { property: "og:description", content: "Custom software, cloud and integrations. Engineered in Nairobi for Kenyan enterprises." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Centerbolt Technologies Limited — Enterprise technology, engineered in Kenya" },
+      { name: "description", content: "Nairobi engineering firm building enterprise software, M-Pesa integrations, managed cloud and data platforms for Kenyan businesses." },
+      { property: "og:title", content: "Centerbolt Technologies Limited — Enterprise technology" },
+      { property: "og:description", content: "Custom software, cloud and integrations. Engineered in Nairobi for Kenyan enterprises." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+  }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(feedbackQ), context.queryClient.ensureQueryData(postsQ)]); },
   errorComponent: () => <p className="p-12 text-center">Couldn't load this page. Please refresh.</p>,
   notFoundComponent: () => <p className="p-12 text-center">Not found.</p>, component: Home,

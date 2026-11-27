@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "description", content: "Submit service requests and track their status." },
       { property: "og:title", content: "Client Dashboard — Centerbolt" },
       { property: "og:description", content: "Your Centerbolt client portal." },
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: Dashboard,

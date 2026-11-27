@@ -16,6 +16,7 @@ export const Route = createFileRoute("/reset-password")({
       { name: "description", content: "Choose a new password for your Centerbolt client account." },
       { property: "og:title", content: "Reset password — Centerbolt" },
       { property: "og:description", content: "Reset your Centerbolt client portal password." },
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: Reset,
