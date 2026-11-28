@@ -12,6 +12,7 @@ export const Route = createFileRoute("/services")({
       { name: "description", content: "Custom software, managed cloud, data & AI, M-Pesa integrations, cybersecurity and managed IT for Kenyan enterprises." },
       { property: "og:title", content: "Services — Centerbolt Technologies" },
       { property: "og:description", content: "Six practice areas, priced in KES, delivered from Nairobi." },
+      { property: "og:url", content: "/services" },
     ],
     links: [{ rel: "canonical", href: "/services" }],
   }),

@@ -15,6 +15,7 @@ export const Route = createFileRoute("/blog/")({
       { name: "description", content: "Field notes on M-Pesa integrations, core banking, cloud and pricing for Kenyan enterprises." },
       { property: "og:title", content: "Insights — Centerbolt Engineering Blog" },
       { property: "og:description", content: "Field notes from Centerbolt's Nairobi engineering team." },
+      { property: "og:url", content: "/blog/" },
     ],
     links: [{ rel: "canonical", href: "/blog/" }],
   }),

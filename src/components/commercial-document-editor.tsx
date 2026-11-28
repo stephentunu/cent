@@ -18,6 +18,21 @@ import logo from "@/assets/centerbolt-logo-c.png";
 type Kind = "quotation" | "invoice";
 
 const fieldClass = "min-w-0 space-y-1.5";
+const INPUT_LIMITS: Partial<Record<keyof CommercialDocument, number>> = {
+  number: 18,
+  clientName: 120,
+  clientAttention: 120,
+  clientAddress: 300,
+  clientEmail: 255,
+  clientPin: 30,
+  preparedBy: 120,
+  projectRef: 120,
+  paymentStatus: 60,
+  poRef: 100,
+  bankName: 120,
+  accountName: 160,
+  paybillAccount: 100,
+};
 
 function companyLogoData(): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -325,13 +340,13 @@ export function CommercialDocumentEditor({ kind }: { kind: Kind }) {
   const input = (key: keyof CommercialDocument, title: string, type = "text", className = "") => (
     <div className={`${fieldClass} ${className}`}>
       <Label htmlFor={`${kind}-${key}`} className="text-xs">{title}</Label>
-      <Input id={`${kind}-${key}`} type={type} value={String(document[key])} onChange={(event) => update(key, (type === "number" ? Number(event.target.value) : event.target.value) as CommercialDocument[typeof key])} />
+      <Input id={`${kind}-${key}`} type={type} maxLength={INPUT_LIMITS[key]} value={String(document[key])} onChange={(event) => update(key, (type === "number" ? Number(event.target.value) : event.target.value) as CommercialDocument[typeof key])} />
     </div>
   );
   const area = (key: keyof CommercialDocument, title: string, rows = 3) => (
     <div className={fieldClass}>
       <Label htmlFor={`${kind}-${key}`} className="text-xs">{title}</Label>
-      <Textarea id={`${kind}-${key}`} rows={rows} value={String(document[key])} onChange={(event) => update(key, event.target.value as CommercialDocument[typeof key])} />
+      <Textarea id={`${kind}-${key}`} rows={rows} maxLength={key === "clientAddress" ? 300 : 4000} value={String(document[key])} onChange={(event) => update(key, event.target.value as CommercialDocument[typeof key])} />
     </div>
   );
 
@@ -365,8 +380,8 @@ export function CommercialDocumentEditor({ kind }: { kind: Kind }) {
                   <p className="font-semibold text-sm">Item {index + 1}</p>
                   <Button type="button" variant="ghost" size="icon" aria-label={`Remove item ${index + 1}`} disabled={document.lines.length === 1} onClick={() => removeLine(line.id)}><Trash2 className="size-4" /></Button>
                 </div>
-                <Input aria-label={`Item ${index + 1} description`} placeholder="Service or product" value={line.description} onChange={(event) => updateLine(line.id, "description", event.target.value)} />
-                <Textarea aria-label={`Item ${index + 1} details`} placeholder="Scope, milestone or service details" rows={2} value={line.details} onChange={(event) => updateLine(line.id, "details", event.target.value)} />
+                <Input aria-label={`Item ${index + 1} description`} placeholder="Service or product" maxLength={180} value={line.description} onChange={(event) => updateLine(line.id, "description", event.target.value)} />
+                <Textarea aria-label={`Item ${index + 1} details`} placeholder="Scope, milestone or service details" rows={2} maxLength={4000} value={line.details} onChange={(event) => updateLine(line.id, "details", event.target.value)} />
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className={fieldClass}><Label className="text-xs" htmlFor={`${kind}-${line.id}-qty`}>Quantity</Label><Input id={`${kind}-${line.id}-qty`} type="number" min="0" step="any" value={line.quantity} onChange={(event) => updateLine(line.id, "quantity", Number(event.target.value))} /></div>
                   <div className={fieldClass}><Label className="text-xs" htmlFor={`${kind}-${line.id}-price`}>Unit price (KES)</Label><Input id={`${kind}-${line.id}-price`} type="number" min="0" step="any" value={line.unitPrice} onChange={(event) => updateLine(line.id, "unitPrice", Number(event.target.value))} /></div>

@@ -15,5 +15,5 @@
 - [x] Correct invoice PDF content overlaps and verify the updated layout.
 
 # SEO
-- [ ] Add page-specific canonical URLs and article structured data; exclude account pages from search indexing.
-- [ ] Create and verify a sitemap for public pages, with the current site origin, and reference it from robots.txt.
+- [x] Add page-specific canonical URLs and article structured data; exclude account pages from search indexing.
+- [ ] Create and verify a sitemap for public pages, with the current site origin, and reference it from robots.txt (waiting for the public website address).
