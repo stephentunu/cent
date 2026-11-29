@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { OFFICE } from "@/lib/brand";
 
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -12,9 +13,9 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: "Visit our Westlands office in Nairobi or request a quote through the client portal." },
       { property: "og:title", content: "Contact Centerbolt Technologies" },
       { property: "og:description", content: "Westlands Business Park, Nairobi. Quotes returned within two working days." },
-      { property: "og:url", content: "/contact" },
+      { property: "og:url", content: "https://centerbolt.co.ke/contact" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: "https://centerbolt.co.ke/contact" }],
   }),
   component: Contact,
 });

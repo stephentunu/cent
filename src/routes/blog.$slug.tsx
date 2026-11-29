@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPost } from "@/lib/public.functions";
 
 export const Route = createFileRoute("/blog/$slug")({
+  staticData: { sitemap: true },
   loader: async ({ params }) => {
     const post = await getPost({ data: { slug: params.slug } });
     if (!post) throw notFound();
@@ -17,10 +18,10 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:type", content: "article" },
-        { property: "og:url", content: `/blog/${post.slug}` },
+        { property: "og:url", content: `https://centerbolt.co.ke/blog/${post.slug}` },
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: `/blog/${post.slug}` }],
+      links: [{ rel: "canonical", href: `https://centerbolt.co.ke/blog/${post.slug}` }],
       scripts: [{
         type: "application/ld+json",
         children: JSON.stringify({

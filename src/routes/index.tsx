@@ -11,6 +11,7 @@ import portal from "@/assets/portal-preview.jpg";
 const feedbackQ = queryOptions({ queryKey: ["feedback", "public"], queryFn: () => listApprovedFeedback().catch(() => []) });
 const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts().catch(() => []) });
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Centerbolt Technologies Limited — Enterprise technology, engineered in Kenya" },
@@ -18,10 +19,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Centerbolt Technologies Limited — Enterprise technology" },
       { property: "og:description", content: "Custom software, cloud and integrations. Engineered in Nairobi for Kenyan enterprises." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://centerbolt.co.ke/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://centerbolt.co.ke/" }],
   }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(feedbackQ), context.queryClient.ensureQueryData(postsQ)]); },
   errorComponent: () => <p className="p-12 text-center">Couldn't load this page. Please refresh.</p>,

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectCTA } from "@/components/public-presentation";
 
 export const Route = createFileRoute("/services")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -12,9 +13,9 @@ export const Route = createFileRoute("/services")({
       { name: "description", content: "Custom software, managed cloud, data & AI, M-Pesa integrations, cybersecurity and managed IT for Kenyan enterprises." },
       { property: "og:title", content: "Services — Centerbolt Technologies" },
       { property: "og:description", content: "Six practice areas, priced in KES, delivered from Nairobi." },
-      { property: "og:url", content: "/services" },
+      { property: "og:url", content: "https://centerbolt.co.ke/services" },
     ],
-    links: [{ rel: "canonical", href: "/services" }],
+    links: [{ rel: "canonical", href: "https://centerbolt.co.ke/services" }],
   }),
   component: Services,
 });

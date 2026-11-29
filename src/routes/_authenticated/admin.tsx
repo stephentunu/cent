@@ -16,6 +16,7 @@ import { CommercialDocumentEditor } from "@/components/commercial-document-edito
 import { STATUSES, categoryLabel, formatKES, type RequestStatus } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/dashboard" });

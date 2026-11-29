@@ -7,6 +7,7 @@ import { listPosts } from "@/lib/public.functions";
 const postsQ = queryOptions({ queryKey: ["posts"], queryFn: () => listPosts().catch(() => []) });
 
 export const Route = createFileRoute("/blog/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -15,9 +16,9 @@ export const Route = createFileRoute("/blog/")({
       { name: "description", content: "Field notes on M-Pesa integrations, core banking, cloud and pricing for Kenyan enterprises." },
       { property: "og:title", content: "Insights — Centerbolt Engineering Blog" },
       { property: "og:description", content: "Field notes from Centerbolt's Nairobi engineering team." },
-      { property: "og:url", content: "/blog/" },
+      { property: "og:url", content: "https://centerbolt.co.ke/blog" },
     ],
-    links: [{ rel: "canonical", href: "/blog/" }],
+    links: [{ rel: "canonical", href: "https://centerbolt.co.ke/blog" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(postsQ),
   errorComponent: () => <p className="p-12 text-center">Couldn't load articles.</p>,

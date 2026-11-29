@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { authSchema } from "@/lib/brand";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

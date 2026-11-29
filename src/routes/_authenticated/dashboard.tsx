@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { CATEGORIES, categoryLabel, feedbackSchema, formatKES, mpesaSchema, serviceRequestSchema } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
