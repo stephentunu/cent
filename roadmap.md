@@ -17,3 +17,8 @@
 # SEO
 - [x] Add page-specific canonical URLs and article structured data; exclude account pages from search indexing.
 - [x] Create and verify a sitemap for public pages using https://centerbolt.co.ke, and reference it from robots.txt.
+
+# Commercial documents & client profiles
+- [ ] Build reusable client profiles for schools and other clients, with profiles driving quotations, quotations driving invoices, and invoices driving receipts.
+- [ ] Add an editable service catalogue with descriptions, prices, VAT, and discounts, including website-design pricing and details.
+- [ ] Update founders' profiles using company-approved names, biographies, and photos.
