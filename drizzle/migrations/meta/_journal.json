@@ -15,6 +15,13 @@
       "when": 1791602521410,
       "tag": "0001_admin_portal_letterhead",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796845186073,
+      "tag": "0002_create_service_catalogue",
+      "breakpoints": true
     }
   ]
 }

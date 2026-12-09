@@ -20,5 +20,5 @@
 
 # Commercial documents & client profiles
 - [ ] Build reusable client profiles for schools and other clients, with profiles driving quotations, quotations driving invoices, and invoices driving receipts.
-- [ ] Add an editable service catalogue with descriptions, prices, VAT, and discounts, including website-design pricing and details.
+- [ ] Add an editable service catalogue with sourced Kenyan market-range estimates, configurable VAT/discounts, and website-design details; label all estimates clearly.
 - [ ] Update founders' profiles using company-approved names, biographies, and photos.

@@ -25,6 +25,7 @@ export type Database = {
           slug: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           content: string
@@ -58,6 +59,7 @@ export type Database = {
           rating: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           company?: string | null
@@ -82,17 +84,18 @@ export type Database = {
       }
       letterhead_settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
@@ -106,6 +109,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -122,6 +126,58 @@ export type Database = {
         }
         Relationships: []
       }
+      service_catalog_items: {
+        Row: {
+          billing_label: string
+          catalog_type: string
+          created_at: string
+          description: string
+          discount_type: string | null
+          discount_value: number
+          id: string
+          is_active: boolean
+          is_public: boolean
+          name: string
+          price_kes: number
+          sort_order: number
+          updated_at: string
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          billing_label?: string
+          catalog_type: string
+          created_at?: string
+          description: string
+          discount_type?: string | null
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          is_public?: boolean
+          name: string
+          price_kes: number
+          sort_order?: number
+          updated_at?: string
+          vat_rate: number
+        }
+        Update: {
+          billing_label?: string
+          catalog_type?: string
+          created_at?: string
+          description?: string
+          discount_type?: string | null
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          is_public?: boolean
+          name?: string
+          price_kes?: number
+          sort_order?: number
+          updated_at?: string
+          vat_rate?: number
+        }
+        Relationships: []
+      }
       service_requests: {
         Row: {
           budget_kes: number
@@ -134,6 +190,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_kes: number
           category: Database["public"]["Enums"]["service_category"]
@@ -164,6 +221,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
