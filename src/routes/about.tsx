@@ -37,7 +37,7 @@ function About() {
       </section>
       <section className="max-w-[1200px] mx-auto px-6 py-20 grid md:grid-cols-2 gap-16">
         <div className="space-y-5 text-muted-foreground">
-          <p className="text-foreground text-lg">Centerbolt Technologies Limited was founded in 2017 by three engineers who had spent a decade integrating systems for Kenyan banks and mobile money operators.</p>
+          <p className="text-foreground text-lg">Centerbolt Technologies Limited was founded in 2025 by three engineers who had spent a decade integrating systems for Kenyan banks and mobile money operators.</p>
           <p>We saw the same pattern repeatedly: enterprises paying international rates for consultants who did not understand M-Pesa reconciliation, KRA eTIMS, SASRA reporting or the realities of load-shedding in a data centre in Industrial Area.</p>
           <p>Today our team of 42 serves SACCOs, retailers, logistics firms and county governments. Every engagement is quoted in KES, run from our Westlands office, and tracked transparently in the client portal.</p>
         </div>
