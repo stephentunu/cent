@@ -18,3 +18,4 @@
 - Header and footer reuse the same logo component, and the favicon is resized from that logo's symbol so the company identity stays consistent.
 - Keep quotation and invoice authoring together in the admin workspace, share pure KES/VAT calculations, and generate branded PDFs in the browser to avoid persisting client financial details.
 - Generate sitemap URLs from route-level `staticData.sitemap` decisions and include published article slugs through the server route, avoiding a stale hand-maintained URL list.
+- Keep company catalogue entries in Lovable Cloud with public visibility controlled by approved active flags; keep client profiles and document drafts local unless persistence is explicitly requested, so private commercial terms are not exposed.

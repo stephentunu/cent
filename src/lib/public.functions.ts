@@ -57,3 +57,15 @@ export const listApprovedFeedback = createServerFn({ method: "GET" }).handler(as
   if (error) throw new Error(error.message);
   return data ?? [];
 });
+
+export const listPublicServiceCatalog = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await publicClient()
+    .from("service_catalog_items")
+    .select("id, catalog_type, name, description, price_kes, billing_label, vat_rate, discount_type, discount_value")
+    .eq("is_public", true)
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+});
