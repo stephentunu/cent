@@ -139,6 +139,7 @@ export type Database = {
           is_public: boolean
           name: string
           price_kes: number
+          price_max_kes: number | null
           sort_order: number
           updated_at: string
           vat_rate: number
@@ -156,6 +157,7 @@ export type Database = {
           is_public?: boolean
           name: string
           price_kes: number
+          price_max_kes?: number | null
           sort_order?: number
           updated_at?: string
           vat_rate: number
@@ -172,6 +174,7 @@ export type Database = {
           is_public?: boolean
           name?: string
           price_kes?: number
+          price_max_kes?: number | null
           sort_order?: number
           updated_at?: string
           vat_rate?: number

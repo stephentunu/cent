@@ -22,6 +22,13 @@
       "when": 1796845186073,
       "tag": "0002_create_service_catalogue",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797261478516,
+      "tag": "0003_add_catalogue_price_ranges",
+      "breakpoints": true
     }
   ]
 }
