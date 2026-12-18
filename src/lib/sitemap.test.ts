@@ -12,7 +12,14 @@ describe("public sitemap", () => {
   it("includes public static pages and excludes account and portal routes", () => {
     const router = createTestRouter();
 
-    expect(sitemapStaticPaths(router)).toEqual(["/", "/about", "/blog", "/contact", "/services"]);
+    expect(sitemapStaticPaths(router)).toEqual([
+      "/",
+      "/about",
+      "/blog",
+      "/careers-training",
+      "/contact",
+      "/services",
+    ]);
     expect(isSitemapRouteIncluded(router.routesById["/blog/$slug"])).toBe(true);
     expect(isSitemapRouteIncluded(router.routesById["/_authenticated"])).toBe(false);
     expect(isSitemapRouteIncluded(router.routesById["/_authenticated/admin"])).toBe(false);

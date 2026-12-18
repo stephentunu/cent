@@ -10,6 +10,7 @@ import companyLogo from "@/assets/centerbolt-logo-c.png";
 
 const NAV = [
   { to: "/services", label: "Services" },
+  { to: "/careers-training", label: "Careers & Training" },
   { to: "/about", label: "About" },
   { to: "/blog", label: "Insights" },
   { to: "/contact", label: "Contact" },

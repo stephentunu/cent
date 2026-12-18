@@ -61,7 +61,9 @@ export const listApprovedFeedback = createServerFn({ method: "GET" }).handler(as
 export const listPublicServiceCatalog = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await publicClient()
     .from("service_catalog_items")
-    .select("id, catalog_type, name, description, price_kes, billing_label, vat_rate, discount_type, discount_value")
+    .select(
+      "id, catalog_type, name, description, price_kes, price_max_kes, billing_label, vat_rate, discount_type, discount_value",
+    )
     .eq("is_public", true)
     .eq("is_active", true)
     .order("sort_order", { ascending: true })
