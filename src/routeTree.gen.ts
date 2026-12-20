@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CareersTrainingRouteImport } from './routes/careers-training'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FoundersRouteImport } from './routes/founders'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -50,6 +51,11 @@ const CareersTrainingRoute = CareersTrainingRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoundersRoute = FoundersRouteImport.update({
+  id: '/founders',
+  path: '/founders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/careers-training': typeof CareersTrainingRoute
   '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/careers-training': typeof CareersTrainingRoute
   '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/careers-training': typeof CareersTrainingRoute
   '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/careers-training'
     | '/contact'
+    | '/founders'
     | '/reset-password'
     | '/services'
     | '/sitemap.xml'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/careers-training'
     | '/contact'
+    | '/founders'
     | '/reset-password'
     | '/services'
     | '/sitemap.xml'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/careers-training'
     | '/contact'
+    | '/founders'
     | '/reset-password'
     | '/services'
     | '/sitemap.xml'
@@ -185,6 +197,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CareersTrainingRoute: typeof CareersTrainingRoute
   ContactRoute: typeof ContactRoute
+  FoundersRoute: typeof FoundersRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/founders': {
+      id: '/founders'
+      path: '/founders'
+      fullPath: '/founders'
+      preLoaderRoute: typeof FoundersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CareersTrainingRoute: CareersTrainingRoute,
   ContactRoute: ContactRoute,
+  FoundersRoute: FoundersRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

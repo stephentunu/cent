@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { ProjectCTA } from "@/components/public-presentation";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
@@ -40,6 +42,9 @@ function About() {
           <p className="text-foreground text-lg">Centerbolt Technologies Limited was founded in 2025 by three engineers who had spent a decade integrating systems for Kenyan banks and mobile money operators.</p>
           <p>We saw the same pattern repeatedly: enterprises paying international rates for consultants who did not understand M-Pesa reconciliation, KRA eTIMS, SASRA reporting or the realities of load-shedding in a data centre in Industrial Area.</p>
           <p>Today our team of 42 serves SACCOs, retailers, logistics firms and county governments. Every engagement is quoted in KES, run from our Westlands office, and tracked transparently in the client portal.</p>
+          <Button asChild variant="outline" className="mt-2">
+            <Link to="/founders">Meet our Founders <ArrowRight /></Link>
+          </Button>
         </div>
         <div className="grid grid-cols-2 gap-5 self-start">
           {STATS.map(([n, l]) => (

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import companyLogo from "@/assets/centerbolt-logo-c.png";
 
 const NAV = [
+  { to: "/founders", label: "Founders Profiles" },
   { to: "/services", label: "Services" },
   { to: "/careers-training", label: "Careers & Training" },
   { to: "/about", label: "About" },
@@ -65,7 +66,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
         <Logo />
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className="hover:text-primary transition-colors" activeProps={{ className: "text-primary" }}>
               {n.label}
@@ -84,13 +85,13 @@ export function SiteHeader() {
           ) : (
             <Button asChild className="hidden sm:inline-flex"><Link to="/auth">Sign in <ArrowRight /></Link></Button>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-nav">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-nav">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
         </div>
       </div>
       {open && (
-        <div id="mobile-nav" className="md:hidden border-t border-border px-6 py-4 flex flex-col gap-3 text-sm font-medium">
+        <div id="mobile-nav" className="lg:hidden border-t border-border px-6 py-4 flex flex-col gap-3 text-sm font-medium">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)}>{n.label}</Link>
           ))}

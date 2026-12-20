@@ -18,6 +18,7 @@ describe("public sitemap", () => {
       "/blog",
       "/careers-training",
       "/contact",
+      "/founders",
       "/services",
     ]);
     expect(isSitemapRouteIncluded(router.routesById["/blog/$slug"])).toBe(true);
