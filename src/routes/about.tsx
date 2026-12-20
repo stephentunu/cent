@@ -12,7 +12,7 @@ export const Route = createFileRoute("/about")({
       { title: "About — Centerbolt Technologies" },
       { name: "description", content: "A Nairobi engineering firm of 42 people delivering software and infrastructure for Kenyan banks, SACCOs, retailers and logistics companies." },
       { property: "og:title", content: "About Centerbolt Technologies" },
-      { property: "og:description", content: "Founded in Nairobi in 2017. 120+ engagements delivered across East Africa." },
+      { property: "og:description", content: "Founded in Nairobi in 2025. 120+ engagements delivered across East Africa." },
       { property: "og:url", content: "https://centerbolt.co.ke/about" },
     ],
     links: [{ rel: "canonical", href: "https://centerbolt.co.ke/about" }],
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/about")({
 });
 
 const STATS = [
-  ["2017", "Founded in Nairobi"],
+  ["2025", "Founded in Nairobi"],
   ["42", "Engineers & analysts"],
   ["120+", "Engagements delivered"],
   ["99.95%", "Managed uptime"],
