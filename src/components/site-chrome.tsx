@@ -10,6 +10,7 @@ import companyLogo from "@/assets/centerbolt-logo-c.png";
 
 const NAV = [
   { to: "/founders", label: "Founders Profiles" },
+  { to: "/project-profile", label: "Project Profile" },
   { to: "/services", label: "Services" },
   { to: "/careers-training", label: "Careers & Training" },
   { to: "/about", label: "About" },
@@ -64,9 +65,9 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
-      <div className="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-[1260px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
         <Logo />
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium whitespace-nowrap">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className="hover:text-primary transition-colors" activeProps={{ className: "text-primary" }}>
               {n.label}
@@ -120,7 +121,8 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="font-mono text-xs uppercase text-muted-foreground mb-3">Engage</p>
-          <Link to="/dashboard" className="block text-sm font-semibold hover:text-primary">Request Quote</Link>
+          <Link to="/project-profile" className="block text-sm font-semibold hover:text-primary">Project Profile</Link>
+          <Link to="/dashboard" className="block text-sm hover:text-primary mt-2">Request Quote</Link>
           <Link to="/auth" className="block text-sm hover:text-primary mt-2">Sign in</Link>
           <Link to="/blog" className="block text-sm hover:text-primary mt-2">Insights</Link>
         </div>

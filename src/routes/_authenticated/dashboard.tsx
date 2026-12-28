@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { FileText, Smartphone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,8 +25,10 @@ import {
   calculateCommercialTotals,
   commercialDocumentFromProfile,
   createEmptyClientProfile,
+  summarizeProjectProfileScope,
   type ClientProfile,
 } from "@/lib/commercial-documents";
+import { clearProjectProfileDraft, loadProjectProfileDraft } from "@/lib/project-profile-draft";
 import { listPublicServiceCatalog } from "@/lib/public.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -105,18 +107,19 @@ function Dashboard() {
     const linesText = generatedQuote.lines
       .map((line) => `• ${line.description} x${line.quantity} (${formatKES(line.unitPrice)})`)
       .join("\n");
+    const scopeSummary = summarizeProjectProfileScope(validatedProfile);
     const descriptionParts = [
-      `Client Type: ${validatedProfile.kind === "school" ? "School" : "Organisation"} (${validatedProfile.institutionLevel || "General"})`,
+      `Client Type: ${validatedProfile.kind === "school" ? "School" : "Organisation"} (${validatedProfile.industrySector || validatedProfile.institutionLevel || "General"})`,
       validatedProfile.contactName
         ? `Contact: ${validatedProfile.contactName} (${validatedProfile.contactRole || "Primary Contact"}) · ${validatedProfile.phone}`
         : "",
-      validatedProfile.systemNeeds ? `Needs: ${validatedProfile.systemNeeds}` : "",
+      scopeSummary,
       linesText ? `Selected Scope:\n${linesText}` : "",
       totals.total > 0 ? `Indicative Quote Estimate (incl. VAT): ${formatKES(totals.total)}` : "",
     ].filter(Boolean);
 
     setForm({
-      title: `${validatedProfile.organisationName} — ${validatedProfile.targetSolution.replace("_", " ")}`.slice(
+      title: (validatedProfile.projectTitle || `${validatedProfile.organisationName} — Software & Web Request`).slice(
         0,
         120,
       ),
@@ -125,8 +128,18 @@ function Dashboard() {
       description: descriptionParts.join("\n\n").slice(0, 4000),
     });
     setRequestMode("quick");
-    toast.success("Profile details applied to your quote request. Review and submit below.");
+    clearProjectProfileDraft();
+    toast.success("Project Profile applied to your quote request. Review and submit below.");
   };
+
+  useEffect(() => {
+    const draft = loadProjectProfileDraft();
+    if (!draft) return;
+    setProfile(draft);
+    if (draft.acknowledged) {
+      applyProfileToRequest(draft);
+    }
+  }, []);
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-14 space-y-14">

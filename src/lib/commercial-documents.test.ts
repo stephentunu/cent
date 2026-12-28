@@ -9,6 +9,8 @@ import {
   createInvoiceFromQuotation,
   createReceiptFromInvoice,
   receiptSchema,
+  strictProjectProfileSchema,
+  summarizeProjectProfileScope,
 } from "./commercial-documents";
 
 describe("commercial pipeline: Profile -> Quotation -> Invoice -> Receipt", () => {
@@ -135,5 +137,42 @@ describe("service catalogue VAT and discount rules", () => {
       vat: 14_400,
       totalWithVat: 104_400,
     });
+  });
+});
+
+describe("8-section Software & Application Project Request Form validation", () => {
+  it("enforces required client, project, problem, and acknowledgment fields while generating scope summary", () => {
+    const completeProfile = {
+      ...createEmptyClientProfile("school"),
+      contactName: "Grace Muthoni",
+      contactRole: "Principal",
+      organisationName: "Kenyatta High School",
+      industrySector: "Education / School",
+      email: "principal@kenyattahigh.ac.ke",
+      phone: "0712345678",
+      projectStatus: "Brand new project from scratch",
+      solutionTypes: ["Custom Web Application / Management System (e.g., POS, Hospital/Clinic System, School Portal, Inventory, Booking)"],
+      projectTitle: "School Portal & Fee Billing",
+      projectDescription: "Unified student portal, fee billing, and M-Pesa reconciliation system.",
+      mainProblem: "Manual receipt books and delayed fee balance tracking across terms.",
+      authFeatures: ["Email & Password Login", "Multiple User Roles & Permissions (e.g., Admin, Staff, Cashier, Viewer, Student, Parent)"],
+      systemFeatures: ["Point of Sale (POS) / Billing / Invoicing"],
+      paymentAcceptance: "Yes – Online/Mobile Payments",
+      paymentMethods: ["M-Pesa (STK Push / Paybill / Till Number)"],
+      customWorkflows: "Generate termly fee statements per stream automatically.",
+      acknowledged: true,
+    };
+
+    expect(strictProjectProfileSchema.safeParse(completeProfile).success).toBe(true);
+    expect(
+      strictProjectProfileSchema.safeParse({ ...completeProfile, acknowledged: false }).success,
+    ).toBe(false);
+    expect(
+      strictProjectProfileSchema.safeParse({ ...completeProfile, solutionTypes: [] }).success,
+    ).toBe(false);
+
+    const summary = summarizeProjectProfileScope(completeProfile);
+    expect(summary).toContain("School Portal & Fee Billing");
+    expect(summary).toContain("Generate termly fee statements per stream automatically.");
   });
 });

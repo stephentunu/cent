@@ -4,6 +4,7 @@ import {
   calculateCommercialTotals,
   calculateReceiptBalance,
   formatCommercialDate,
+  type ClientProfile,
   type CommercialDocument,
   type ReceiptDocument,
 } from "@/lib/commercial-documents";
@@ -553,4 +554,272 @@ export async function downloadReceiptPdf(receipt: ReceiptDocument) {
   doc.text("Page 1 of 1", right, 290, { align: "right" });
 
   doc.save(`Centerbolt-Receipt-${cleanFilePart(receipt.number)}.pdf`);
+}
+
+/**
+ * Generate and download a complete, developer-ready A4 PDF containing all
+ * 8 sections of the Software & Application Project Request Form.
+ */
+export async function downloadProjectScopePdf(profile: ClientProfile) {
+  const [{ jsPDF }, imageData] = await Promise.all([import("jspdf"), companyLogoData()]);
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const width = 210;
+  const margin = 15;
+  const right = width - margin;
+  const contentWidth = width - margin * 2;
+  const bottom = 276;
+  let y = 18;
+
+  const drawHeader = () => {
+    doc.addImage(imageData, "PNG", margin, 10, 16, 16);
+    doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(...PDF_COLORS.ink);
+    doc.text(OFFICE.name.toUpperCase(), margin + 20, 15);
+    doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...PDF_COLORS.muted);
+    doc.text(`${OFFICE.address} · ${OFFICE.email} · ${OFFICE.phone}`, margin + 20, 20.5);
+
+    const badgeW = 54;
+    const badgeX = right - badgeW;
+    doc.setFillColor(...PDF_COLORS.orange).roundedRect(badgeX, 10, badgeW, 7.5, 1, 1, "F");
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(7.5)
+      .setTextColor(255)
+      .text("PROJECT SCOPE BRIEF", badgeX + badgeW / 2, 15, { align: "center" });
+    doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...PDF_COLORS.muted);
+    doc.text(
+      `Generated: ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`,
+      right,
+      23,
+      { align: "right" },
+    );
+    doc.setDrawColor(...PDF_COLORS.line).setLineWidth(0.5).line(margin, 29, right, 29);
+    return 36;
+  };
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > bottom) {
+      doc.addPage();
+      y = drawHeader();
+    }
+  };
+
+  const drawSectionTitle = (number: string, title: string, subtitle?: string) => {
+    ensureSpace(16);
+    doc.setFillColor(...PDF_COLORS.ink).roundedRect(margin, y, contentWidth, 8.5, 1.5, 1.5, "F");
+    doc.setFillColor(...PDF_COLORS.orange).rect(margin, y, 2.2, 8.5, "F");
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(9)
+      .setTextColor(255)
+      .text(`${number}: ${title.toUpperCase()}`, margin + 5, y + 5.7);
+    y += 10.5;
+    if (subtitle) {
+      doc.setFont("helvetica", "italic").setFontSize(8).setTextColor(...PDF_COLORS.muted);
+      doc.text(subtitle, margin, y);
+      y += 4.5;
+    }
+  };
+
+  const drawField = (label: string, value: string | string[]) => {
+    const formatted = Array.isArray(value)
+      ? value.length > 0
+        ? value.map((item) => `[x] ${item}`).join("\n")
+        : "None selected"
+      : value.trim() || "—";
+
+    doc.setFont("helvetica", "bold").setFontSize(8.2);
+    const labelLines = doc.splitTextToSize(label, contentWidth - 8) as string[];
+    doc.setFont("helvetica", "normal").setFontSize(8.5);
+    const valueLines = doc.splitTextToSize(formatted, contentWidth - 8) as string[];
+    const blockHeight = labelLines.length * 4 + valueLines.length * 4.2 + 4.5;
+
+    if (blockHeight > bottom - 40) {
+      // Long paragraph: render label then stream lines across pages
+      ensureSpace(14);
+      doc.setFont("helvetica", "bold").setFontSize(8.2).setTextColor(...PDF_COLORS.ink);
+      doc.text(labelLines, margin + 2, y);
+      y += labelLines.length * 4 + 1;
+      doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...PDF_COLORS.muted);
+      valueLines.forEach((line) => {
+        ensureSpace(5);
+        doc.text(line, margin + 4, y);
+        y += 4.2;
+      });
+      y += 2;
+      return;
+    }
+
+    ensureSpace(blockHeight + 1.5);
+    doc.setFillColor(...PDF_COLORS.pale).roundedRect(margin, y, contentWidth, blockHeight, 1.5, 1.5, "F");
+    doc.setFont("helvetica", "bold").setFontSize(8.2).setTextColor(...PDF_COLORS.ink);
+    doc.text(labelLines, margin + 4, y + 4.2);
+    doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...PDF_COLORS.muted);
+    doc.text(valueLines, margin + 4, y + 4.2 + labelLines.length * 4 + 0.5);
+    y += blockHeight + 2.2;
+  };
+
+  y = drawHeader();
+
+  // Document Headline
+  doc.setFont("helvetica", "bold").setFontSize(14).setTextColor(...PDF_COLORS.ink);
+  doc.text("Software & Application Project Request Form", margin, y);
+  y += 5.5;
+  doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...PDF_COLORS.muted);
+  doc.text(
+    `Client: ${profile.organisationName || "—"} · Project: ${profile.projectTitle || "Untitled Scope"}`,
+    margin,
+    y,
+  );
+  y += 7;
+
+  // Section 1
+  drawSectionTitle(
+    "SECTION 1",
+    "Client & Organization Details",
+    "Basic contact and background information",
+  );
+  drawField("1. Full Name", profile.contactName);
+  drawField("2. Role / Title in Organization", profile.contactRole);
+  drawField(
+    "3. Company / Organization / Institution Name",
+    `${profile.organisationName || "—"} (${profile.kind === "school" ? "School / Institution" : "Organisation"}${profile.institutionLevel ? ` · ${profile.institutionLevel}` : ""})`,
+  );
+  drawField(
+    "4. Industry / Sector",
+    profile.industrySector === "Other" && profile.industryOther
+      ? `Other: ${profile.industryOther}`
+      : profile.industrySector,
+  );
+  drawField("5. Email Address", profile.email);
+  drawField("6. Phone Number / WhatsApp Number", profile.phone);
+  drawField(
+    "7. Location (City, County/Country) & Postal",
+    [profile.address, profile.postalAddress, profile.pin ? `KRA PIN: ${profile.pin}` : ""]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  drawField("8. Current Website / Social Media Links", profile.currentWebLinks);
+  drawField("9. Preferred Communication Channel", profile.preferredChannels);
+
+  // Section 2
+  drawSectionTitle("SECTION 2", "Project Type & Platform", "What are we building?");
+  drawField("10. Project Status", profile.projectStatus);
+  drawField(
+    "11. Solutions Needed",
+    profile.solutionTypes.map((s) =>
+      s === "Other" && profile.solutionOther ? `Other: ${profile.solutionOther}` : s,
+    ),
+  );
+  drawField("12. Existing Website / System URL or App Name", profile.existingSystemUrl);
+
+  // Section 3
+  drawSectionTitle("SECTION 3", "Project Overview & Goals", "Understanding the 'Why'");
+  drawField("13. Project Name / Working Title", profile.projectTitle);
+  drawField("14. Brief Description of the Project", profile.projectDescription || profile.systemNeeds);
+  drawField("15. Main Problem Trying to Solve", profile.mainProblem);
+  drawField(
+    "16. Primary Users of the System",
+    [
+      ...profile.primaryUsers,
+      ...(profile.otherUsersNote ? [`Additional user groups: ${profile.otherUsersNote}`] : []),
+    ],
+  );
+  drawField("17. Top 3 Goals for This Software", profile.topGoals);
+  drawField("18. Reference Examples (Inspiration)", profile.referenceExamples);
+
+  // Section 4
+  drawSectionTitle(
+    "SECTION 4",
+    "Core Features & Functional Requirements",
+    "Checked modules and custom developer workflows",
+  );
+  drawField("A. Authentication & User Access", profile.authFeatures);
+  drawField("B1. Website / Informational Features", profile.websiteFeatures);
+  drawField("B2. System / Management Features", profile.systemFeatures);
+  drawField("C1. Accept Payments?", profile.paymentAcceptance);
+  drawField("C2. Supported Payment Methods", profile.paymentMethods);
+  drawField("C3. Additional E-Commerce Features", profile.ecommerceFeatures);
+  drawField(
+    "Specific Custom Features / Unique Workflows (Not Covered Above)",
+    profile.customWorkflows,
+  );
+
+  // Section 5
+  drawSectionTitle(
+    "SECTION 5",
+    "Hardware, Hosting & Technical Preferences",
+    "Infrastructure and third-party integrations",
+  );
+  drawField("26. Hardware Integration Needed", profile.hardwareIntegrations);
+  drawField(
+    "27. Domain Name Status",
+    profile.hasDomain.startsWith("Yes") && profile.domainName
+      ? `${profile.hasDomain} — ${profile.domainName}`
+      : profile.hasDomain,
+  );
+  drawField(
+    "28. Web Hosting / Servers / Cloud Accounts",
+    profile.hostingDetails
+      ? `${profile.hasHosting} (${profile.hostingDetails})`
+      : profile.hasHosting,
+  );
+  drawField(
+    "29. Business Email Accounts",
+    profile.needsBusinessEmail.startsWith("Yes") && profile.businessEmailCount
+      ? `${profile.needsBusinessEmail} — Count: ${profile.businessEmailCount}`
+      : profile.needsBusinessEmail,
+  );
+  drawField(
+    "30. Third-Party Integrations Needed",
+    profile.thirdPartyIntegrations.map((item) =>
+      item === "Other" && profile.thirdPartyOther ? `Other: ${profile.thirdPartyOther}` : item,
+    ),
+  );
+
+  // Section 6
+  drawSectionTitle("SECTION 6", "Design, Branding & Content", "Look, feel, and copy responsibility");
+  drawField("31. Existing Branding Materials", profile.brandingMaterials);
+  drawField("32. Preferred Visual Style", profile.preferredVisualStyles);
+  drawField("33. Content & Media Provider", profile.contentProvider);
+
+  // Section 7
+  drawSectionTitle("SECTION 7", "Timeline, Budget & Support", "Schedule, budget, and handover");
+  drawField(
+    "34. Target Launch Date / Timeline",
+    profile.targetTimeline === "Specific Event/Deadline Date" && profile.specificDeadlineDate
+      ? `${profile.targetTimeline}: ${formatCommercialDate(profile.specificDeadlineDate)}`
+      : profile.targetTimeline,
+  );
+  drawField("35. Estimated Budget Range", profile.budgetRange);
+  drawField("36. Ongoing Maintenance & Support", profile.maintenanceSupport);
+  drawField("37. Staff Training Requirements", profile.staffTraining);
+
+  // Section 8
+  drawSectionTitle("SECTION 8", "Attachments, Extra Notes & Confirmation");
+  drawField(
+    "Selected Service Catalogue Items",
+    profile.selectedServices.map(
+      (item) => `${item.name} — Qty ${item.quantity} @ ${formatKES(item.unitPrice)} (VAT ${item.vatRate}%)`,
+    ),
+  );
+  drawField("Supporting Documents Attached", profile.supportingDocuments);
+  drawField("Anything Else We Should Know?", profile.additionalNotes || profile.notes);
+  drawField(
+    "Client Scope Confirmation",
+    profile.acknowledged
+      ? "Confirmed: The client confirmed this information is accurate and serves as an initial scope for quotation and project planning."
+      : "Pending confirmation checkbox",
+  );
+
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page);
+    doc.setDrawColor(...PDF_COLORS.line).setLineWidth(0.3).line(margin, 285, right, 285);
+    doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(...PDF_COLORS.muted);
+    doc.text(`${OFFICE.name} · SOFTWARE & APPLICATION PROJECT REQUEST FORM`, margin, 290);
+    doc.text(`Page ${page} of ${pageCount}`, right, 290, { align: "right" });
+  }
+
+  const slug = cleanFilePart(profile.projectTitle || profile.organisationName || "project-scope");
+  doc.save(`Centerbolt-Project-Scope-${slug}.pdf`);
 }

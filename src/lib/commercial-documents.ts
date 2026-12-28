@@ -43,39 +43,303 @@ export type ProfileNeedSelection = {
   discountAmount: number;
 };
 
+export const INDUSTRY_SECTORS = [
+  "Education / School",
+  "Healthcare / Medical",
+  "Retail / E-commerce",
+  "Hospitality",
+  "Logistics",
+  "Finance / SACCO",
+  "Real Estate",
+  "NGO / Non-Profit",
+  "Government / Public Sector",
+  "Personal Brand",
+  "Other",
+] as const;
+
+export const COMMUNICATION_CHANNELS = [
+  "WhatsApp",
+  "Email",
+  "Phone Call",
+  "Google Meet / Zoom",
+  "In-Person Meeting",
+] as const;
+
+export const PROJECT_STATUS_OPTIONS = [
+  "Brand new project from scratch",
+  "Redesign / Upgrade of an existing website or system",
+  "Fixing / Completing an existing half-built system",
+  "Adding new features/modules to an existing system",
+] as const;
+
+export const SOLUTION_TYPE_OPTIONS = [
+  "Informational / Corporate Website (e.g., Company profile, school website, portfolio)",
+  "E-commerce Website / Online Store",
+  "Custom Web Application / Management System (e.g., POS, Hospital/Clinic System, School Portal, Inventory, Booking)",
+  "Android Mobile Application (APK / Google Play Store)",
+  "iOS Mobile Application (App Store)",
+  "Cross-Platform Mobile App (Android & iOS)",
+  "Progressive Web App (PWA – installable from browser)",
+  "API / Backend / Webhook Integration (e.g., WhatsApp Bot, M-Pesa API, Third-party sync)",
+  "Other",
+] as const;
+
+export const PRIMARY_USERS_OPTIONS = [
+  "General Public / Customers / Guests",
+  "Registered Members / Students / Patients",
+  "Internal Staff / Cashiers / Receptionists / Teachers",
+  "Managers / Administrators",
+  "Field Workers / Drivers / Delivery Riders",
+  "Vendors / Suppliers",
+] as const;
+
+export const AUTH_FEATURES_OPTIONS = [
+  "No login required (Public site)",
+  "Email & Password Login",
+  "Phone Number & OTP (SMS/WhatsApp) Login",
+  "Google / Social Login",
+  "Multiple User Roles & Permissions (e.g., Admin, Staff, Cashier, Viewer, Student, Parent)",
+  "Two-Factor Authentication (2FA)",
+  "Audit Logs (Track who did what and when)",
+  "Activity Timeouts / Auto-logout",
+] as const;
+
+export const WEBSITE_FEATURES_OPTIONS = [
+  "Home, About, Services/Products, Contact Pages",
+  "Blog / News / Announcements",
+  "Photo / Video Gallery",
+  "Contact / Inquiry Form",
+  "Live Chat / WhatsApp Floating Button",
+  "FAQ Section",
+  "Multi-language Support (e.g., English, Swahili, French)",
+  "Search Engine Optimization (SEO) Setup",
+] as const;
+
+export const SYSTEM_FEATURES_OPTIONS = [
+  "Admin Dashboard with Analytics, Charts & KPIs",
+  "Customer / Patient / Student / Member Records Management",
+  "Inventory / Stock Tracking & Low-Stock Alerts",
+  "Point of Sale (POS) / Billing / Invoicing",
+  "Receipt Printing (Thermal Printer / Standard A4)",
+  "Booking / Appointment / Reservation Scheduling",
+  "Attendance Tracking (e.g., QR Code, Biometric, GPS Geofencing, OTP)",
+  "Real-time GPS / Map Tracking (e.g., Vehicles, Deliveries, Ambulances)",
+  "Document Uploads & File Management (PDFs, Images, IDs)",
+  "Automated PDF / Excel / CSV Report Generation",
+  "Bulk SMS / Email / WhatsApp Notifications",
+  "Push Notifications (for Mobile/Web Apps)",
+  "Offline Mode Support (Works without internet and syncs later)",
+  "Data Import from existing Excel/CSV sheets",
+] as const;
+
+export const PAYMENT_ACCEPTANCE_OPTIONS = [
+  "Yes – Online/Mobile Payments",
+  "Yes – Recording Cash/Manual payments only (POS/System)",
+  "No payments needed",
+] as const;
+
+export const PAYMENT_METHOD_OPTIONS = [
+  "M-Pesa (STK Push / Paybill / Till Number)",
+  "Credit / Debit Cards (Visa / Mastercard)",
+  "Bank Transfer / PesaLink",
+  "Cash on Delivery / In-person Cash",
+  "Insurance / Corporate Credit Billing",
+  "PayPal / International Gateways",
+] as const;
+
+export const ECOMMERCE_FEATURES_OPTIONS = [
+  "Product Catalog with Categories & Variants (Size, Color, etc.)",
+  "Shopping Cart & Checkout",
+  "Order Tracking & Status Updates",
+  "Discount Codes / Coupons",
+  "Shipping / Delivery Fee Calculation",
+] as const;
+
+export const HARDWARE_INTEGRATION_OPTIONS = [
+  "Thermal Receipt Printer (USB / Bluetooth / Network)",
+  "Barcode / QR Code Scanner",
+  "Standard Office Printer (A4/Wireless)",
+  "Cash Drawer",
+  "GPS Tracker Device",
+  "Camera / Selfie Verification",
+  "None",
+] as const;
+
+export const DOMAIN_STATUS_OPTIONS = [
+  "Yes (Please enter it in the next field)",
+  "No, I need help buying/registering one",
+  "Not applicable (Mobile app / Local internal system only)",
+] as const;
+
+export const HOSTING_STATUS_OPTIONS = [
+  "Yes (cPanel, VPS, AWS, Vercel, Render, etc.)",
+  "No, please recommend and set up hosting for me",
+  "I prefer a Local / Offline Office Server setup",
+] as const;
+
+export const BUSINESS_EMAIL_OPTIONS = [
+  "Yes (Specify how many in the next field)",
+  "No, already have them",
+  "Not needed",
+] as const;
+
+export const THIRD_PARTY_INTEGRATIONS_OPTIONS = [
+  "Google Maps / Location Services",
+  "WhatsApp Business API / Chatbot",
+  "SMS Gateway (e.g., Africa's Talking, Twilio)",
+  "Google Analytics / Facebook Pixel",
+  "Accounting Software / ERP",
+  "Government / Regulatory APIs (e.g., eTIMS, SHA, etc.)",
+  "Other",
+] as const;
+
+export const BRANDING_MATERIALS_OPTIONS = [
+  "Logo (PNG/SVG)",
+  "Brand Colors / Style Guide",
+  "Company Profile / Brochure / Text Content",
+  "Photos / Videos of Products, Staff, or Premises",
+  "None yet (I need help creating them)",
+] as const;
+
+export const VISUAL_STYLE_OPTIONS = [
+  "Clean, Minimal & Modern",
+  "Corporate & Formal",
+  "Bold, Colorful & Creative",
+  '"System-style" Operational Dashboard (Data-focused, compact, functional)',
+  "Dark Mode / Light Mode toggle",
+  "Not sure — open to your recommendation",
+] as const;
+
+export const CONTENT_PROVIDER_OPTIONS = [
+  "I will provide all text, images, and data",
+  "I have some materials; I need help refining/creating the rest",
+  "I need full content writing / placeholder setup",
+] as const;
+
+export const TARGET_TIMELINE_OPTIONS = [
+  "Urgent (Less than 2 weeks)",
+  "Standard (2 – 4 weeks)",
+  "Medium (1 – 3 months)",
+  "Flexible / No strict deadline",
+  "Specific Event/Deadline Date",
+] as const;
+
+export const BUDGET_RANGE_OPTIONS = [
+  "Under KES 25,000 / Under $200",
+  "KES 25,000 – 60,000 / $200 – $500",
+  "KES 60,000 – 150,000 / $500 – $1,200",
+  "KES 150,000 – 350,000 / $1,200 – $2,800",
+  "Over KES 350,000 / Over $2,800",
+  "Not sure yet (Please advise based on my requirements)",
+] as const;
+
+export const MAINTENANCE_SUPPORT_OPTIONS = [
+  "Yes, I want a monthly/annual maintenance & support retainer",
+  "No, one-time build with handover & training only",
+  "Maybe, let's discuss options after launch",
+] as const;
+
+export const TRAINING_REQUIREMENTS_OPTIONS = [
+  "No training needed",
+  "Video tutorials / User manual (PDF)",
+  "Live remote training (Zoom/Google Meet)",
+  "On-site in-person training",
+] as const;
+
 export type ClientProfile = {
+  // Commercial metadata & template mode
   kind: "school" | "organisation";
-  organisationName: string;
-  institutionLevel: string;
   targetSolution: "system" | "website" | "both" | "it_services";
-  contactName: string;
-  contactRole: string;
-  email: string;
-  phone: string;
-  address: string;
+  institutionLevel: string;
   postalAddress: string;
   pin: string;
   purchaseOrderRef: string;
+  selectedServices: ProfileNeedSelection[];
+
+  // Section 1: Client & Organization Details
+  contactName: string;
+  contactRole: string;
+  organisationName: string;
+  industrySector: string;
+  industryOther: string;
+  email: string;
+  phone: string;
+  address: string;
+  currentWebLinks: string;
+  preferredChannels: string[];
+
+  // Section 2: Project Type & Platform
+  projectStatus: string;
+  solutionTypes: string[];
+  solutionOther: string;
+  existingSystemUrl: string;
+
+  // Section 3: Project Overview & Goals
+  projectTitle: string;
+  projectDescription: string;
+  mainProblem: string;
+  primaryUsers: string[];
+  otherUsersNote: string;
+  topGoals: string;
+  referenceExamples: string;
+
+  // Section 4: Core Features & Functional Requirements
+  authFeatures: string[];
+  websiteFeatures: string[];
+  systemFeatures: string[];
+  paymentAcceptance: string;
+  paymentMethods: string[];
+  ecommerceFeatures: string[];
+  customWorkflows: string;
+
+  // Section 5: Hardware, Hosting & Technical Preferences
+  hardwareIntegrations: string[];
+  hasDomain: string;
+  domainName: string;
+  hasHosting: string;
+  hostingDetails: string;
+  needsBusinessEmail: string;
+  businessEmailCount: string;
+  thirdPartyIntegrations: string[];
+  thirdPartyOther: string;
+
+  // Section 6: Design, Branding & Content
+  brandingMaterials: string[];
+  preferredVisualStyles: string[];
+  contentProvider: string;
+
+  // Section 7: Timeline, Budget & Support
+  targetTimeline: string;
+  specificDeadlineDate: string;
+  budgetRange: string;
+  maintenanceSupport: string;
+  staffTraining: string[];
+
+  // Section 8: Attachments & Confirmation
+  supportingDocuments: string[];
+  additionalNotes: string;
+  acknowledged: boolean;
+
+  // Legacy aliases kept synced for existing consumers/tests
   systemNeeds: string;
   notes: string;
-  selectedServices: ProfileNeedSelection[];
 };
 
 export type ReceiptDocument = {
   number: string;
   issueDate: string;
   invoiceNumber: string;
-  quoteNumber?: string;
+  quoteNumber?: string | undefined;
   clientName: string;
   clientAttention: string;
   clientAddress: string;
   clientEmail: string;
-  clientPin?: string;
+  clientPin?: string | undefined;
   paymentMethod: string;
   paymentReference: string;
   amountReceived: number;
   invoiceTotal: number;
-  notes?: string;
+  notes?: string | undefined;
 };
 
 export const PROFILE_SOLUTION_OPTIONS = [
@@ -92,13 +356,7 @@ export const SCHOOL_LEVEL_PRESETS = [
   "University / Tertiary",
 ] as const;
 
-export const ORGANISATION_SECTOR_PRESETS = [
-  "SACCO / Financial Services",
-  "SME / Corporate Enterprise",
-  "Retail & E-Commerce",
-  "Logistics & Operations",
-  "NGO / Public Sector",
-] as const;
+export const ORGANISATION_SECTOR_PRESETS = INDUSTRY_SECTORS;
 
 export const RECEIPT_PAYMENT_METHODS = [
   "M-Pesa PayBill",
@@ -119,21 +377,170 @@ const profileSelectionSchema = z.object({
 });
 
 export const clientProfileSchema = z.object({
-  kind: z.enum(["school", "organisation"]),
-  organisationName: z.string().trim().min(2, "Enter the school or organisation name").max(120),
-  institutionLevel: z.string().trim().max(100).default(""),
+  kind: z.enum(["school", "organisation"]).default("organisation"),
   targetSolution: z.enum(["system", "website", "both", "it_services"]).default("system"),
-  contactName: z.string().trim().max(120),
-  contactRole: z.string().trim().max(100),
-  email: z.union([z.literal(""), z.string().email("Enter a valid email").max(255)]),
-  phone: z.string().trim().max(40),
-  address: z.string().trim().max(300),
-  postalAddress: z.string().trim().max(200),
-  pin: z.string().trim().max(30),
-  purchaseOrderRef: z.string().trim().max(100),
-  systemNeeds: z.string().trim().max(2500).default(""),
-  notes: z.string().trim().max(2000),
+  institutionLevel: z.string().trim().max(100).default(""),
+  postalAddress: z.string().trim().max(200).default(""),
+  pin: z.string().trim().max(30).default(""),
+  purchaseOrderRef: z.string().trim().max(100).default(""),
   selectedServices: z.array(profileSelectionSchema).default([]),
+
+  contactName: z.string().trim().max(120).default(""),
+  contactRole: z.string().trim().max(100).default(""),
+  organisationName: z.string().trim().min(2, "Enter the Company / Organization / Institution Name").max(120),
+  industrySector: z.string().trim().max(100).default("Other"),
+  industryOther: z.string().trim().max(120).default(""),
+  email: z.union([z.literal(""), z.string().email("Enter a valid Email Address").max(255)]).default(""),
+  phone: z.string().trim().max(40).default(""),
+  address: z.string().trim().max(300).default(""),
+  currentWebLinks: z.string().trim().max(300).default(""),
+  preferredChannels: z.array(z.string()).default([]),
+
+  projectStatus: z.string().trim().max(160).default(""),
+  solutionTypes: z.array(z.string()).default([]),
+  solutionOther: z.string().trim().max(200).default(""),
+  existingSystemUrl: z.string().trim().max(300).default(""),
+
+  projectTitle: z.string().trim().max(160).default(""),
+  projectDescription: z.string().trim().max(4000).default(""),
+  mainProblem: z.string().trim().max(3000).default(""),
+  primaryUsers: z.array(z.string()).default([]),
+  otherUsersNote: z.string().trim().max(300).default(""),
+  topGoals: z.string().trim().max(2500).default(""),
+  referenceExamples: z.string().trim().max(2500).default(""),
+
+  authFeatures: z.array(z.string()).default([]),
+  websiteFeatures: z.array(z.string()).default([]),
+  systemFeatures: z.array(z.string()).default([]),
+  paymentAcceptance: z.string().trim().max(140).default("No payments needed"),
+  paymentMethods: z.array(z.string()).default([]),
+  ecommerceFeatures: z.array(z.string()).default([]),
+  customWorkflows: z.string().trim().max(4000).default(""),
+
+  hardwareIntegrations: z.array(z.string()).default([]),
+  hasDomain: z.string().trim().max(140).default(""),
+  domainName: z.string().trim().max(160).default(""),
+  hasHosting: z.string().trim().max(140).default(""),
+  hostingDetails: z.string().trim().max(240).default(""),
+  needsBusinessEmail: z.string().trim().max(140).default(""),
+  businessEmailCount: z.string().trim().max(60).default(""),
+  thirdPartyIntegrations: z.array(z.string()).default([]),
+  thirdPartyOther: z.string().trim().max(240).default(""),
+
+  brandingMaterials: z.array(z.string()).default([]),
+  preferredVisualStyles: z.array(z.string()).default([]),
+  contentProvider: z.string().trim().max(160).default(""),
+
+  targetTimeline: z.string().trim().max(140).default(""),
+  specificDeadlineDate: z.string().trim().max(40).default(""),
+  budgetRange: z.string().trim().max(140).default(""),
+  maintenanceSupport: z.string().trim().max(140).default(""),
+  staffTraining: z.array(z.string()).default([]),
+
+  supportingDocuments: z.array(z.string()).default([]),
+  additionalNotes: z.string().trim().max(3000).default(""),
+  acknowledged: z.boolean().default(false),
+
+  systemNeeds: z.string().trim().max(4000).default(""),
+  notes: z.string().trim().max(3000).default(""),
+});
+
+/**
+ * Strict validator for interactive submission / PDF scope export of the
+ * Software & Application Project Request Form (enforces every Required field).
+ */
+export const strictProjectProfileSchema = clientProfileSchema.superRefine((data, ctx) => {
+  if (data.contactName.trim().length < 2) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["contactName"],
+      message: "Section 1: Full Name is required",
+    });
+  }
+  if (!data.email.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["email"],
+      message: "Section 1: Email Address is required",
+    });
+  }
+  if (data.phone.trim().length < 7) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["phone"],
+      message: "Section 1: Phone Number / WhatsApp Number is required",
+    });
+  }
+  if (!data.projectStatus.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["projectStatus"],
+      message: "Section 2: Select your Project Status",
+    });
+  }
+  if (data.solutionTypes.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["solutionTypes"],
+      message: "Section 2: Select at least one solution type you need",
+    });
+  }
+  if (data.solutionTypes.includes("Other") && !data.solutionOther.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["solutionOther"],
+      message: "Section 2: Specify the 'Other' solution type",
+    });
+  }
+  if (data.projectTitle.trim().length < 2) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["projectTitle"],
+      message: "Section 3: Project Name / Working Title is required",
+    });
+  }
+  if (data.projectDescription.trim().length < 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["projectDescription"],
+      message: "Section 3: Provide a brief description of the project (at least 10 characters)",
+    });
+  }
+  if (data.mainProblem.trim().length < 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["mainProblem"],
+      message: "Section 3: Describe the main problem you are trying to solve",
+    });
+  }
+  if (data.hasDomain.startsWith("Yes") && !data.domainName.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["domainName"],
+      message: "Section 5: Enter your existing domain name",
+    });
+  }
+  if (data.needsBusinessEmail.startsWith("Yes") && !data.businessEmailCount.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["businessEmailCount"],
+      message: "Section 5: Specify how many business email accounts you need",
+    });
+  }
+  if (data.targetTimeline === "Specific Event/Deadline Date" && !data.specificDeadlineDate.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["specificDeadlineDate"],
+      message: "Section 7: Select the specific target deadline date",
+    });
+  }
+  if (!data.acknowledged) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["acknowledged"],
+      message: "Section 8: Please tick the acknowledgment checkbox to confirm your project scope",
+    });
+  }
 });
 
 export const catalogueEntrySchema = z.object({
@@ -289,6 +696,38 @@ export function createCommercialDocument(
   };
 }
 
+/** Build a readable scope summary from the 8-section Project Request Profile. */
+export function summarizeProjectProfileScope(profile: ClientProfile): string {
+  const solutions = [
+    ...profile.solutionTypes.filter((s) => s !== "Other"),
+    ...(profile.solutionTypes.includes("Other") && profile.solutionOther
+      ? [`Other: ${profile.solutionOther}`]
+      : []),
+  ];
+  const featureCount =
+    profile.authFeatures.length +
+    profile.websiteFeatures.length +
+    profile.systemFeatures.length +
+    profile.paymentMethods.length +
+    profile.ecommerceFeatures.length;
+
+  const parts = [
+    profile.projectTitle ? `Project: ${profile.projectTitle}` : "",
+    profile.projectStatus ? `Status: ${profile.projectStatus}` : "",
+    solutions.length ? `Solutions: ${solutions.join("; ")}` : "",
+    profile.projectDescription || profile.systemNeeds,
+    profile.mainProblem ? `Problem to Solve: ${profile.mainProblem}` : "",
+    featureCount > 0 ? `Selected Functional Requirements: ${featureCount} modules checked` : "",
+    profile.customWorkflows ? `Custom Workflows: ${profile.customWorkflows}` : "",
+    profile.targetTimeline
+      ? `Timeline: ${profile.targetTimeline}${profile.specificDeadlineDate ? ` (${profile.specificDeadlineDate})` : ""}`
+      : "",
+    profile.budgetRange ? `Indicative Budget: ${profile.budgetRange}` : "",
+  ].filter(Boolean);
+
+  return parts.join("\n");
+}
+
 /** Generate a Quotation controlled by a validated School / Client Profile Template. */
 export function commercialDocumentFromProfile(
   profile: ClientProfile,
@@ -297,9 +736,20 @@ export function commercialDocumentFromProfile(
   const parsed = clientProfileSchema.parse(profile);
   const document = createCommercialDocument("quotation", now);
 
-  const solutionLabel =
-    PROFILE_SOLUTION_OPTIONS.find((opt) => opt.value === parsed.targetSolution)?.label ??
-    "Software & Website Services";
+  const sectorLabel =
+    parsed.industrySector === "Other" && parsed.industryOther
+      ? parsed.industryOther
+      : parsed.industrySector || parsed.institutionLevel;
+
+  const solutionSummary =
+    parsed.solutionTypes.length > 0
+      ? parsed.solutionTypes
+          .map((s) => (s === "Other" && parsed.solutionOther ? `Other: ${parsed.solutionOther}` : s))
+          .join(", ")
+      : PROFILE_SOLUTION_OPTIONS.find((opt) => opt.value === parsed.targetSolution)?.label ??
+        "Software & Application Solution";
+
+  const scopeNotes = summarizeProjectProfileScope(parsed);
 
   const lines: CommercialLine[] =
     parsed.selectedServices.length > 0
@@ -313,9 +763,9 @@ export function commercialDocumentFromProfile(
       : [
           {
             id: "profile-line-1",
-            description: `${solutionLabel} — ${parsed.organisationName}`,
+            description: parsed.projectTitle || `${solutionSummary} — ${parsed.organisationName}`,
             details:
-              parsed.systemNeeds ||
+              scopeNotes ||
               `${parsed.kind === "school" ? "School" : "Client"} requirements specification.`,
             quantity: 1,
             unitPrice: 0,
@@ -329,17 +779,28 @@ export function commercialDocumentFromProfile(
 
   const vatRate = parsed.selectedServices[0]?.vatRate ?? document.vatRate;
   const metaHeader = [
-    parsed.kind === "school" ? "School Profile" : "Organisation Profile",
-    parsed.institutionLevel,
-    parsed.phone ? `Tel: ${parsed.phone}` : "",
+    parsed.kind === "school" ? "School Profile" : "Client Profile",
+    sectorLabel,
+    parsed.phone ? `Tel/WhatsApp: ${parsed.phone}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
 
   const profileTerms = [
     document.terms,
-    parsed.systemNeeds ? `Specified Needs: ${parsed.systemNeeds}` : "",
-    parsed.notes ? `Client Notes: ${parsed.notes}` : "",
+    parsed.projectTitle ? `Project Working Title: ${parsed.projectTitle}` : "",
+    parsed.projectDescription || parsed.systemNeeds
+      ? `Specified Needs: ${parsed.projectDescription || parsed.systemNeeds}`
+      : "",
+    parsed.mainProblem ? `Core Objective: ${parsed.mainProblem}` : "",
+    parsed.customWorkflows ? `Custom Workflows: ${parsed.customWorkflows}` : "",
+    parsed.targetTimeline
+      ? `Target Launch: ${parsed.targetTimeline}${parsed.specificDeadlineDate ? ` (${parsed.specificDeadlineDate})` : ""}`
+      : "",
+    parsed.maintenanceSupport ? `Support Preference: ${parsed.maintenanceSupport}` : "",
+    parsed.additionalNotes || parsed.notes
+      ? `Client Notes: ${parsed.additionalNotes || parsed.notes}`
+      : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -354,14 +815,15 @@ export function commercialDocumentFromProfile(
     poRef: parsed.purchaseOrderRef,
     projectRef:
       parsed.purchaseOrderRef ||
-      `${solutionLabel}${parsed.institutionLevel ? ` (${parsed.institutionLevel})` : ""}`,
+      parsed.projectTitle ||
+      `${solutionSummary.slice(0, 80)}${sectorLabel ? ` (${sectorLabel})` : ""}`,
     lines,
     vatRate,
     discount: totalDiscount,
     terms: profileTerms,
     paymentInstructions: [
       metaHeader,
-      parsed.notes || document.paymentInstructions,
+      parsed.additionalNotes || parsed.notes || document.paymentInstructions,
     ]
       .filter(Boolean)
       .join("\n"),
@@ -409,20 +871,71 @@ export function createReceiptFromInvoice(
 export function createEmptyClientProfile(kind: ClientProfile["kind"] = "school"): ClientProfile {
   return {
     kind,
-    organisationName: "",
-    institutionLevel: kind === "school" ? "Secondary / High School" : "SME / Corporate Enterprise",
     targetSolution: kind === "school" ? "both" : "system",
-    contactName: "",
-    contactRole: kind === "school" ? "Principal / Bursar" : "Director / Procurement",
-    email: "",
-    phone: "",
-    address: "",
+    institutionLevel: kind === "school" ? "Secondary / High School" : "Education / School",
     postalAddress: "",
     pin: "",
     purchaseOrderRef: "",
+    selectedServices: [],
+
+    contactName: "",
+    contactRole: kind === "school" ? "Principal / Bursar" : "",
+    organisationName: "",
+    industrySector: kind === "school" ? "Education / School" : "Retail / E-commerce",
+    industryOther: "",
+    email: "",
+    phone: "",
+    address: "",
+    currentWebLinks: "",
+    preferredChannels: ["WhatsApp", "Email"],
+
+    projectStatus: "Brand new project from scratch",
+    solutionTypes: [],
+    solutionOther: "",
+    existingSystemUrl: "",
+
+    projectTitle: "",
+    projectDescription: "",
+    mainProblem: "",
+    primaryUsers: [],
+    otherUsersNote: "",
+    topGoals: "",
+    referenceExamples: "",
+
+    authFeatures: [],
+    websiteFeatures: [],
+    systemFeatures: [],
+    paymentAcceptance: "No payments needed",
+    paymentMethods: [],
+    ecommerceFeatures: [],
+    customWorkflows: "",
+
+    hardwareIntegrations: [],
+    hasDomain: "No, I need help buying/registering one",
+    domainName: "",
+    hasHosting: "No, please recommend and set up hosting for me",
+    hostingDetails: "",
+    needsBusinessEmail: "Not needed",
+    businessEmailCount: "",
+    thirdPartyIntegrations: [],
+    thirdPartyOther: "",
+
+    brandingMaterials: [],
+    preferredVisualStyles: ["Clean, Minimal & Modern"],
+    contentProvider: "I have some materials; I need help refining/creating the rest",
+
+    targetTimeline: "Medium (1 – 3 months)",
+    specificDeadlineDate: "",
+    budgetRange: "Not sure yet (Please advise based on my requirements)",
+    maintenanceSupport: "Yes, I want a monthly/annual maintenance & support retainer",
+    staffTraining: [],
+
+    supportingDocuments: [],
+    additionalNotes: "",
+    acknowledged: false,
+
     systemNeeds: "",
     notes: "",
-    selectedServices: [],
   };
 }
 
